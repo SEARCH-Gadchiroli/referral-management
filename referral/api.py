@@ -403,8 +403,12 @@ def village_display_name(village_name: str, lang: str) -> str:
     return village_name
 
 
-def format_patient_name(name: str, raw_name: str = None, lang: str = "mr") -> str:
-    """Returns patient name formatted for target language (Devanagari if mr/hi, English if en)."""
+def format_patient_name(name: str, raw_name: str = None, lang: str = "mr", fast: bool = False) -> str:
+    """Returns patient name formatted for target language (Devanagari if mr/hi, English if en).
+
+    fast=True skips Google Translate (no timeout support) and caps Input Tools latency,
+    for callers that must answer a Glific webhook before it times out.
+    """
     if not name and not raw_name:
         return ""
     
@@ -422,16 +426,17 @@ def format_patient_name(name: str, raw_name: str = None, lang: str = "mr") -> st
 
     # If name is in Roman script, translate/transliterate to Devanagari
     # Fallback chain: Google Translate → Google Input Tools → ITRANS (lowercased)
-    try:
-        translated = GoogleTranslator(source="en", target=lang).translate(val)
-        if translated and translated.strip():
-            return translated.strip()
-    except Exception:
-        pass
+    if not fast:
+        try:
+            translated = GoogleTranslator(source="en", target=lang).translate(val)
+            if translated and translated.strip():
+                return translated.strip()
+        except Exception:
+            pass
 
     # Google Input Tools — phonetically accurate for Indian names
     try:
-        git_result = google_input_transliterate(val, target_lang=lang)
+        git_result = google_input_transliterate(val, target_lang=lang, timeout=1.5 if fast else 3)
         if git_result:
             return git_result
     except Exception:
@@ -503,7 +508,7 @@ def is_devanagari(text: str) -> bool:
     return any("\u0900" <= c <= "\u097F" for c in (text or ""))
 
 
-def google_input_transliterate(text: str, target_lang: str = "mr") -> str | None:
+def google_input_transliterate(text: str, target_lang: str = "mr", timeout: float = 3) -> str | None:
     """
     Use Google Input Tools API for phonetically accurate Roman → Devanagari
     transliteration. Unlike ITRANS (which treats uppercase letters as special
@@ -543,7 +548,7 @@ def google_input_transliterate(text: str, target_lang: str = "mr") -> str | None
             "oe": "utf-8",
         }
         try:
-            response = requests.get(url, params=params, timeout=3)
+            response = requests.get(url, params=params, timeout=timeout)
             data = response.json()
             if data[0] == "SUCCESS" and data[1] and data[1][0] and data[1][0][1]:
                 candidates = data[1][0][1]
@@ -1773,6 +1778,28 @@ def send_patient_notification(patient_phone: str, patient_name: str, reference_n
         frappe.logger().error(f"Failed to send patient notification: {str(e)}")
 
 
+def process_referral_after_create(referral_name: str) -> None:
+    doc = frappe.get_doc("Patient Referral", referral_name)
+
+    try:
+        if doc.additional_notes and is_devanagari(doc.additional_notes):
+            doc.db_set("additional_notes", translate_to_english(doc.additional_notes), update_modified=False)
+    except Exception:
+        frappe.log_error(frappe.get_traceback(), f"Referral notes translation failed: {referral_name}")
+
+    try:
+        doc.match_with_census()
+        doc.link_matching_mmu_visit()
+        frappe.db.commit()
+    except Exception:
+        frappe.db.rollback()
+        frappe.log_error(frappe.get_traceback(), f"Referral census match failed: {referral_name}")
+
+    if doc.patient_phone:
+        facility_desc = doc.opd_departments or doc.other_facility_name or doc.service_facility_type
+        send_patient_notification(doc.patient_phone, doc.patient_name, doc.reference_number, facility_desc)
+
+
 @frappe.whitelist(allow_guest=True)
 def create_referral(
     contact_phone: str = "",
@@ -1981,15 +2008,12 @@ def create_referral(
         patient_name = transliterate_to_roman(patient_name_raw)
         father_name = transliterate_to_roman(father_name_raw)
 
-        # Translate additional notes to English (meaning, not transliteration)
-        additional_notes = translate_to_english(additional_notes_raw)
-        
         # Referring Doctor resolution
         referring_doctor = resolve_referred_doctor(doctor_input)
         
         # Resolve Referred By Who role (e.g. MMU Doctor, ASHA, etc.)
         referred_by_resolved = resolve_referred_by_who(referred_by_who)
-        mmu_source_clean = mmu_source.strip().lower().replace(" ", "")
+        mmu_source_clean = (mmu_source or "").strip().lower().replace(" ", "")
         mmu_source_resolved = "MMU 1" if mmu_source_clean in ("mmu1", "1") else (
             "MMU 2" if mmu_source_clean in ("mmu2", "2") else ""
         )
@@ -2046,7 +2070,7 @@ def create_referral(
             "patient_village": patient_village or "",
             "patient_taluka": patient_taluka_resolved or "",
             "patient_phone": patient_phone_raw,
-            "additional_notes": additional_notes,
+            "additional_notes": additional_notes_raw,
             "service_facility_type": facility_type,
             "opd_category": opd_category_input or "",
             "opd_departments": opd_dept or "",
@@ -2056,6 +2080,7 @@ def create_referral(
             "raw_patient_data": raw_doc.name,
         })
         referral_doc.flags.ignore_mandatory = True
+        referral_doc.flags.defer_census_match = True
         referral_doc.insert(ignore_permissions=True)
         frappe.db.commit()
 
@@ -2064,10 +2089,13 @@ def create_referral(
         raw_doc.save(ignore_permissions=True)
         frappe.db.commit()
 
-        # Send patient notification (fails silently)
-        if referral_doc.patient_phone:
-            facility_desc = referral_doc.opd_departments or referral_doc.other_facility_name or referral_doc.service_facility_type
-            send_patient_notification(referral_doc.patient_phone, referral_doc.patient_name, referral_doc.reference_number, facility_desc)
+        # Slow network/matching work runs in a worker so Glific gets its reply before the webhook times out
+        frappe.enqueue(
+            "referral.api.process_referral_after_create",
+            queue="short",
+            enqueue_after_commit=True,
+            referral_name=referral_doc.name,
+        )
 
         # Format date as dd-mm-yyyy
         from frappe.utils import getdate
@@ -2084,8 +2112,8 @@ def create_referral(
             lang = "mr"
 
         # Localized patient, facility, and OPD values
-        patient_name_display = format_patient_name(referral_doc.patient_name, patient_name_raw, lang)
-        patient_father_name_display = format_patient_name(referral_doc.patient_father_name, father_name_raw, lang)
+        patient_name_display = format_patient_name(referral_doc.patient_name, patient_name_raw, lang, fast=True)
+        patient_father_name_display = format_patient_name(referral_doc.patient_father_name, father_name_raw, lang, fast=True)
         gender_display_val = format_gender(referral_doc.patient_gender, lang)
         facility_display = format_facility(referral_doc.service_facility_type, referral_doc.other_facility_name, lang)
         opd_raw_val = referral_doc.opd_departments or referral_doc.opd_category or "-"
