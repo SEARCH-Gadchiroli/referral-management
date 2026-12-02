@@ -360,7 +360,7 @@ REFERRED_BY_WHO_TRANSLATIONS = {
         "Muktipath Karyakarta": "मुक्तिपथ कार्यकर्ता",
         "MHD counsellor": "एमएचडी समुपदेशक",
         "Supervisor": "सुपरवायझर",
-        "Optometrist": "नेत्र तपासणी अधिकारी",
+        "Vision Technician": "विजन टेक्नीशियन",
         "MPU Physiotherapist": "फिजिओथेरपिस्ट",
         "CHW": "आरोग्यदूत",
     },
@@ -371,7 +371,7 @@ REFERRED_BY_WHO_TRANSLATIONS = {
         "Muktipath Karyakarta": "मुक्तिपथ कार्यकर्ता",
         "MHD counsellor": "एमएचडी परामर्शदाता",
         "Supervisor": "सुपरवाइजर",
-        "Optometrist": "नेत्र जांच अधिकारी",
+        "Vision Technician": "विजन टेक्नीशियन",
         "MPU Physiotherapist": "फिजियोथेरेपिस्ट",
         "CHW": "आरोग्यदूत",
     },
@@ -382,7 +382,7 @@ REFERRED_BY_WHO_TRANSLATIONS = {
         "Muktipath Karyakarta": "Muktipath Karyakarta",
         "MHD counsellor": "MHD counsellor",
         "Supervisor": "Supervisor",
-        "Optometrist": "Optometrist",
+        "Vision Technician": "Vision Technician",
         "MPU Physiotherapist": "MPU Physiotherapist",
         "CHW": "CHW",
     }
@@ -1108,8 +1108,17 @@ def resolve_referred_by_who(role_raw: str) -> str:
         return "CHW"
     if "supervisor" in cleaned or "सुपरवायझर" in cleaned or "सुपरवाइजर" in cleaned:
         return "Supervisor"
-    if "optometrist" in cleaned or "ऑप्टोमेट्रिस्ट" in cleaned or "नेत्र" in cleaned:
-        return "Optometrist"
+    if (
+        "vision technician" in cleaned
+        or "vision" in cleaned
+        or "techni" in cleaned
+        or "दृष्टी तंत्रज्ञ" in cleaned
+        or "विजन टेक्नीशियन" in cleaned
+        or "optometrist" in cleaned
+        or "ऑप्टोमेट्रिस्ट" in cleaned
+        or "नेत्र" in cleaned
+    ):
+        return "Vision Technician"
     if "mpu" in cleaned or "physiotherap" in cleaned or "फिजिओथेरपिस्ट" in cleaned or "फिजियो" in cleaned:
         return "MPU Physiotherapist"
         
@@ -1574,6 +1583,38 @@ def resolve_patient_health_status(status_input: str) -> str | None:
     return mapping.get(clean_val, None)
 
 
+def resolve_followup_type(followup_type_input: str) -> str | None:
+    if not followup_type_input:
+        return None
+
+    clean_val = followup_type_input.strip().lower()
+    if clean_val in (
+        "in person",
+        "in-person",
+        "inperson",
+        "प्रत्यक्ष",
+        "प्रत्यक्ष भेट",
+        "व्यक्तिगत",
+        "स्वयं",
+    ):
+        return "In person"
+    if clean_val in (
+        "virtual",
+        "virtual (online)",
+        "virtually",
+        "व्हर्च्युअल (ऑनलाईन)",
+        "व्हर्च्युअल",
+        "ऑनलाईन",
+        "ऑनलाइन",
+        "व्हर्चुअल (ऑनलाइन)",
+        "व्हर्चुअल",
+        "व्हर्च्युअल",
+        "दूरस्थ",
+    ):
+        return "Virtual"
+    return None
+
+
 def resolve_facility_type(facility_input: str) -> str | None:
     if not facility_input:
         return None
@@ -1765,6 +1806,7 @@ def create_referral(
     longitude: str = "",
     patient_phone_raw: str = "",
     referred_by_who: str = "",
+    mmu_source: str = "",
     language: str = None,
     **kwargs
 ) -> dict:
@@ -1808,6 +1850,7 @@ def create_referral(
                         longitude = longitude or data.get("longitude") or ""
                         patient_phone_raw = patient_phone_raw or data.get("patient_phone_raw") or data.get("patient_phone") or ""
                         referred_by_who = referred_by_who or data.get("referred_by_who") or ""
+                        mmu_source = mmu_source or data.get("mmu_source") or data.get("mmu") or data.get("which_mmu") or ""
                         language = language or data.get("language") or ""
             except Exception as e:
                 frappe.log_error(f"Fallback JSON parsing failed: {str(e)}", "create_referral JSON Fallback Error")
@@ -1839,6 +1882,7 @@ def create_referral(
         additional_notes_raw = clean_glific_value(additional_notes_raw)
         patient_phone_raw = clean_glific_value(patient_phone_raw)
         referred_by_who = clean_glific_value(referred_by_who)
+        mmu_source = clean_glific_value(mmu_source)
         referrer_latitude = clean_glific_value(referrer_latitude)
         referrer_longitude = clean_glific_value(referrer_longitude)
         latitude = clean_glific_value(latitude)
@@ -1945,6 +1989,10 @@ def create_referral(
         
         # Resolve Referred By Who role (e.g. MMU Doctor, ASHA, etc.)
         referred_by_resolved = resolve_referred_by_who(referred_by_who)
+        mmu_source_clean = mmu_source.strip().lower().replace(" ", "")
+        mmu_source_resolved = "MMU 1" if mmu_source_clean in ("mmu1", "1") else (
+            "MMU 2" if mmu_source_clean in ("mmu2", "2") else ""
+        )
 
         # Save raw data exactly as received
         raw_doc = frappe.get_doc({
@@ -1965,6 +2013,7 @@ def create_referral(
             "service_facility_type": facility_type,
             "opd_category_raw": opd_category_raw or opd_category,
             "referred_by_who": referred_by_who,
+            "mmu_source": mmu_source_resolved,
             "departments_raw": department_input,
             "other_facility_raw": other_facility_raw or "",
             "referring_doctor_raw": doctor_input,
@@ -1988,6 +2037,7 @@ def create_referral(
             "referrer_latitude": actual_lat,
             "referrer_longitude": actual_lon,
             "referred_by_who": referred_by_resolved,
+            "mmu_source": mmu_source_resolved,
             "phc": phc or "",
             "patient_name": patient_name,
             "patient_father_name": father_name,
@@ -2122,6 +2172,7 @@ def create_referral(
             "referred_by_who": referred_by_who_display,
             "referredbywho": referred_by_who_display,
             "referred_by": referred_by_who_display,
+            "mmu_source": referral_doc.mmu_source or "",
             "patient_instruction": patient_instruction,
             "formatted_text": formatted_text,
             "summary_message": formatted_text,
@@ -2136,6 +2187,7 @@ def create_referral(
                 "referred_by_who": referred_by_who_display,
                 "referredbywho": referred_by_who_display,
                 "referred_by": referred_by_who_display,
+                "mmu_source": referral_doc.mmu_source or "",
                 "formatted_text": formatted_text,
                 "summary_message": formatted_text,
             }
@@ -2297,6 +2349,7 @@ def get_referral(
             "referred_by_who": referred_by_who_display,
             "referredbywho": referred_by_who_display,
             "referred_by": referred_by_who_display,
+            "mmu_source": referral.mmu_source or "",
             "reference_number": referral.reference_number,
             "referral_id": referral.reference_number,
             "visit_count": referral.visit_count or 0,
@@ -2325,6 +2378,7 @@ def get_referral(
             "referred_by_who": referred_by_who_display,
             "referredbywho": referred_by_who_display,
             "referred_by": referred_by_who_display,
+            "mmu_source": referral.mmu_source or "",
             "visit_count": referral.visit_count or 0,
             "status": referral.status or "",
         }
@@ -2353,6 +2407,7 @@ def get_referral(
             "referred_by_who": referred_by_who_display,
             "referredbywho": referred_by_who_display,
             "referred_by": referred_by_who_display,
+            "mmu_source": referral.mmu_source or "",
             "referred_doctor": referral.referred_doctor or "",
             "additional_notes": referral.additional_notes or "",
             "match_status": referral.match_status or "",
@@ -2379,6 +2434,7 @@ def record_supervisor_visit(
     facility_visited: str = None,
     patient_health_status: str = None,
     supervisor_name: str = None,
+    followup_type: str = None,
     non_visit_reason: str = None,
     other_non_visit_reason: str = None,
     non_visit_reason_text: str = None,
@@ -2411,6 +2467,8 @@ def record_supervisor_visit(
                             patient_health_status = data.get("patient_health_status")
                         if not supervisor_name:
                             supervisor_name = data.get("supervisor_name")
+                        if not followup_type:
+                            followup_type = data.get("followup_type")
                         if not non_visit_reason:
                             non_visit_reason = data.get("non_visit_reason")
                         if not other_non_visit_reason:
@@ -2432,6 +2490,8 @@ def record_supervisor_visit(
         facility_visited = clean_glific_value(facility_visited)
         patient_health_status = clean_glific_value(patient_health_status)
         supervisor_name = clean_glific_value(supervisor_name)
+        followup_type_raw = clean_glific_value(followup_type)
+        followup_type_resolved = resolve_followup_type(followup_type_raw)
         non_visit_reason = clean_glific_value(non_visit_reason)
         other_non_visit_reason = clean_glific_value(
             other_non_visit_reason
@@ -2461,6 +2521,16 @@ def record_supervisor_visit(
             return {
                 "success": False,
                 "error": "Missing patient_visited"
+            }
+        if not followup_type_raw:
+            return {
+                "success": False,
+                "error": "Missing followup_type"
+            }
+        if followup_type_raw and not followup_type_resolved:
+            return {
+                "success": False,
+                "error": "Invalid followup_type. Expected In person or Virtual."
             }
 
         # 1. Look up referral
@@ -2537,6 +2607,7 @@ def record_supervisor_visit(
             "visit_number": new_visit_number,
             "visit_date": visit_date_parsed,
             "patient_visited": 1 if is_visited else 0,
+            "followup_type": followup_type_resolved,
             "facility_visited": resolved_facility,
             "patient_health_status": resolve_patient_health_status(patient_health_status) if is_visited else None,
             "non_visit_reason_code": reason_code if not is_visited else None,
@@ -4798,7 +4869,7 @@ def get_portal_referrals(
         supervisor_visits = frappe.db.get_values(
             "Supervisor Visit",
             {"parent": ref["name"], "parenttype": "Patient Referral"},
-            ["visit_number", "visit_date", "patient_visited", "facility_visited", "patient_health_status", "non_visit_reason_code", "non_visit_reason_text", "supervisor_name", "supervisor_phone", "creation"],
+            ["visit_number", "visit_date", "patient_visited", "followup_type", "facility_visited", "patient_health_status", "non_visit_reason_code", "non_visit_reason_text", "supervisor_name", "supervisor_phone", "creation"],
             as_dict=True,
             order_by="visit_number asc"
         ) or []
@@ -5523,5 +5594,3 @@ def get_household_dossier(household_id: str) -> dict:
     except Exception as e:
         frappe.log_error(frappe.get_traceback(), "get_household_dossier API Error")
         return {"success": False, "error": str(e)}
-
-
