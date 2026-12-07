@@ -20,6 +20,7 @@ REGULAR_OPD_DEPTS = ["Medicine", "Gynaecology", "Orthopedics", "Spine", "Surgery
 SPECIALIST_OPD_DEPTS = ["Cardiology", "Dermatology", "Diabetology", "ENT", "Gastrology", "Head & Neck", "Neurology + Epilepsy", "Oncology", "Pulmonology", "Sickle Cell", "Plastic Surgery", "Urology", "Pain Management OPD", "Rheumatology OPD", "Others", "Other"]
 CATARACT_SURGERY_DEPTS = ["Cataract Surgery", "Ophthalmology", "Plastic Surgery", "Urology", "Pain Management OPD", "Others", "Other"]
 DUPLICATE_REFERRAL_WINDOW_MINUTES = 10
+SLOW_REFERRAL_SECONDS = 3
 SURGICAL_OPD_DEPTS = CATARACT_SURGERY_DEPTS  # Backward compatibility alias
 
 # Hindi/Marathi keywords → English OPD department mapping
@@ -1794,6 +1795,8 @@ def send_patient_notification(patient_phone: str, patient_name: str, reference_n
 
 def process_referral_after_create(referral_name: str) -> None:
     doc = frappe.get_doc("Patient Referral", referral_name)
+    # create_referral inserts with ignore_mandatory (referrer may be unregistered); the match's save() needs the same
+    doc.flags.ignore_mandatory = True
 
     try:
         if doc.additional_notes and is_devanagari(doc.additional_notes):
@@ -1851,6 +1854,13 @@ def create_referral(
     language: str = None,
     **kwargs
 ) -> dict:
+    import time
+    timings = {}
+    started = time.monotonic()
+
+    def mark(step):
+        timings[step] = round(time.monotonic() - started, 2)
+
     try:
         # Fallback / Comprehensive JSON body parsing for all parameters
         if frappe.request:
@@ -2047,6 +2057,7 @@ def create_referral(
         if existing_referral:
             referral_doc = frappe.get_doc("Patient Referral", existing_referral)
         else:
+            mark("resolved_inputs")
             # Save raw data exactly as received
             raw_doc = frappe.get_doc({
                 "doctype": "Raw Patient Referral Data",
@@ -2130,6 +2141,7 @@ def create_referral(
             except Exception:
                 frappe.log_error(frappe.get_traceback(), f"Referral post-processing not queued: {referral_doc.name}")
 
+        mark("saved")
         # Format date as dd-mm-yyyy
         from frappe.utils import getdate
         ref_date_str = ""
@@ -2145,8 +2157,12 @@ def create_referral(
             lang = "mr"
 
         # Localized patient, facility, and OPD values
-        patient_name_display = format_patient_name(referral_doc.patient_name, patient_name_raw, lang, fast=True)
-        patient_father_name_display = format_patient_name(referral_doc.patient_father_name, father_name_raw, lang, fast=True)
+        from concurrent.futures import ThreadPoolExecutor
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            name_future = pool.submit(format_patient_name, referral_doc.patient_name, patient_name_raw, lang, True)
+            father_future = pool.submit(format_patient_name, referral_doc.patient_father_name, father_name_raw, lang, True)
+            patient_name_display = name_future.result()
+            patient_father_name_display = father_future.result()
         gender_display_val = format_gender(referral_doc.patient_gender, lang)
         facility_display = format_facility(referral_doc.service_facility_type, referral_doc.other_facility_name, lang)
         opd_raw_val = referral_doc.opd_departments or referral_doc.opd_category or "-"
@@ -2211,6 +2227,11 @@ def create_referral(
                 f"{referred_by_line_en}\n"
                 f"{patient_instruction}"
             ).strip()
+
+        mark("total")
+        # Glific's webhook client gives up after a few seconds; record where the time went when we get close
+        if timings["total"] > SLOW_REFERRAL_SECONDS:
+            frappe.log_error(f"create_referral took {timings['total']}s: {timings}", f"Slow create_referral: {referral_doc.name}")
 
         return {
             "success": True,
