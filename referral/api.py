@@ -19,6 +19,7 @@ VALID_DEPARTMENTS = [
 REGULAR_OPD_DEPTS = ["Medicine", "Gynaecology", "Orthopedics", "Spine", "Surgery", "Dental", "Mental Health Clinic", "Pain Management OPD", "Rheumatology OPD", "Physiotherapy", "Others", "Other"]
 SPECIALIST_OPD_DEPTS = ["Cardiology", "Dermatology", "Diabetology", "ENT", "Gastrology", "Head & Neck", "Neurology + Epilepsy", "Oncology", "Pulmonology", "Sickle Cell", "Plastic Surgery", "Urology", "Pain Management OPD", "Rheumatology OPD", "Others", "Other"]
 CATARACT_SURGERY_DEPTS = ["Cataract Surgery", "Ophthalmology", "Plastic Surgery", "Urology", "Pain Management OPD", "Others", "Other"]
+DUPLICATE_REFERRAL_WINDOW_MINUTES = 10
 SURGICAL_OPD_DEPTS = CATARACT_SURGERY_DEPTS  # Backward compatibility alias
 
 # Hindi/Marathi keywords → English OPD department mapping
@@ -523,23 +524,21 @@ def google_input_transliterate(text: str, target_lang: str = "mr", timeout: floa
     if not text or not text.strip():
         return None
 
+    from concurrent.futures import ThreadPoolExecutor
+
     url = "https://inputtools.google.com/request"
     words = text.strip().split()
     transliterated_words = []
 
-    for word in words:
-        # Skip words that are already Devanagari
-        if is_devanagari(word):
-            transliterated_words.append(word)
-            continue
+    # Skip words that are already Devanagari and very short non-alpha tokens (numbers, punctuation)
+    to_fetch = sorted({
+        w.lower() for w in words
+        if not is_devanagari(w) and not (len(w) <= 1 and not w.isalpha())
+    })
 
-        # Skip very short non-alpha tokens (numbers, punctuation)
-        if len(word) <= 1 and not word.isalpha():
-            transliterated_words.append(word)
-            continue
-
+    def fetch(word):
         params = {
-            "text": word.lower(),
+            "text": word,
             "itc": f"{target_lang}-t-i0-und",
             "num": 8,
             "cp": 0,
@@ -548,8 +547,23 @@ def google_input_transliterate(text: str, target_lang: str = "mr", timeout: floa
             "oe": "utf-8",
         }
         try:
-            response = requests.get(url, params=params, timeout=timeout)
-            data = response.json()
+            return requests.get(url, params=params, timeout=timeout).json()
+        except Exception:
+            return None
+
+    # One request per word; run them concurrently so a multi-word name costs one round trip
+    responses = {}
+    if to_fetch:
+        with ThreadPoolExecutor(max_workers=min(len(to_fetch), 8)) as pool:
+            responses = dict(zip(to_fetch, pool.map(fetch, to_fetch)))
+
+    for word in words:
+        if word.lower() not in responses:
+            transliterated_words.append(word)
+            continue
+
+        try:
+            data = responses[word.lower()]
             if data[0] == "SUCCESS" and data[1] and data[1][0] and data[1][0][1]:
                 candidates = data[1][0][1]
                 selected = candidates[0]
@@ -1754,7 +1768,7 @@ def send_patient_notification(patient_phone: str, patient_name: str, reference_n
             try:
                 contact_id = search_data["data"]["contact"]["id"]
             except (KeyError, TypeError):
-                frappe.logger().error(f"Could not find or create Glific contact for phone {phone}")
+                frappe.log_error(f"Could not find or create Glific contact for referral {reference_number}", "Patient Notification Failed")
                 return
                 
         if contact_id:
@@ -1775,7 +1789,7 @@ def send_patient_notification(patient_phone: str, patient_name: str, reference_n
             frappe.logger().info(f"Patient notification sent to {phone} for referral {reference_number}")
         
     except Exception as e:
-        frappe.logger().error(f"Failed to send patient notification: {str(e)}")
+        frappe.log_error(frappe.get_traceback(), f"Patient Notification Failed: {reference_number}")
 
 
 def process_referral_after_create(referral_name: str) -> None:
@@ -2018,84 +2032,103 @@ def create_referral(
             "MMU 2" if mmu_source_clean in ("mmu2", "2") else ""
         )
 
-        # Save raw data exactly as received
-        raw_doc = frappe.get_doc({
-            "doctype": "Raw Patient Referral Data",
-            "glific_contact_id": contact_phone,
-            "received_at": frappe.utils.now(),
-            "referral_date_raw": referral_date_raw or referral_date_input or "",
-            "selected_phc": selected_phc,
-            "referrer_latitude": actual_lat,
-            "referrer_longitude": actual_lon,
-            "patient_name_raw": patient_name_raw,
-            "father_name_raw": father_name_raw,
-            "gender_raw": gender_raw,
-            "age_raw": age_raw,
-            "village_raw": village_raw,
-            "patient_taluka_raw": patient_taluka_input,
-            "patient_phone_raw": patient_phone_raw,
-            "service_facility_type": facility_type,
-            "opd_category_raw": opd_category_raw or opd_category,
-            "referred_by_who": referred_by_who,
-            "mmu_source": mmu_source_resolved,
-            "departments_raw": department_input,
-            "other_facility_raw": other_facility_raw or "",
-            "referring_doctor_raw": doctor_input,
-            "referred_doctor_raw": doctor_input,
-            "additional_notes_raw": additional_notes_raw,
-            "glific_referrer_name": referrer_full_name,
-        })
-        raw_doc.insert(ignore_permissions=True)
-        frappe.db.commit()
-
-        # Create Patient Referral
-        referral_doc = frappe.get_doc({
-            "doctype": "Patient Referral",
-            "referral_date": referral_date_value,
-            "referral_recorded_date": today(),
-            "status": "Pending",
-            "referrer": referrer,
-            "referrer_name": referrer_full_name,
+        # Glific may retry, or the referrer resubmit, after a webhook timeout even though the
+        # first request saved the referral — answer with that one instead of creating a duplicate
+        from frappe.utils import add_to_date, now_datetime
+        existing_referral = frappe.db.get_value("Patient Referral", {
             "referrer_phone": contact_phone,
-            "referrer_department": referrer_department,
-            "referrer_latitude": actual_lat,
-            "referrer_longitude": actual_lon,
-            "referred_by_who": referred_by_resolved,
-            "mmu_source": mmu_source_resolved,
-            "phc": phc or "",
             "patient_name": patient_name,
             "patient_father_name": father_name,
-            "patient_gender": patient_gender,
-            "patient_age": patient_age,
-            "patient_village": patient_village or "",
-            "patient_taluka": patient_taluka_resolved or "",
-            "patient_phone": patient_phone_raw,
-            "additional_notes": additional_notes_raw,
+            "referral_date": referral_date_value,
             "service_facility_type": facility_type,
-            "opd_category": opd_category_input or "",
-            "opd_departments": opd_dept or "",
-            "other_facility_name": other_facility_raw or "",
-            "referring_doctor": referring_doctor,
-            "referred_doctor": referring_doctor,
-            "raw_patient_data": raw_doc.name,
-        })
-        referral_doc.flags.ignore_mandatory = True
-        referral_doc.flags.defer_census_match = True
-        referral_doc.insert(ignore_permissions=True)
-        frappe.db.commit()
+            "creation": [">", add_to_date(now_datetime(), minutes=-DUPLICATE_REFERRAL_WINDOW_MINUTES)],
+        }, "name")
 
-        # Link raw doc back
-        raw_doc.patient_referral = referral_doc.name
-        raw_doc.save(ignore_permissions=True)
-        frappe.db.commit()
+        if existing_referral:
+            referral_doc = frappe.get_doc("Patient Referral", existing_referral)
+        else:
+            # Save raw data exactly as received
+            raw_doc = frappe.get_doc({
+                "doctype": "Raw Patient Referral Data",
+                "glific_contact_id": contact_phone,
+                "received_at": frappe.utils.now(),
+                "referral_date_raw": referral_date_raw or referral_date_input or "",
+                "selected_phc": selected_phc,
+                "referrer_latitude": actual_lat,
+                "referrer_longitude": actual_lon,
+                "patient_name_raw": patient_name_raw,
+                "father_name_raw": father_name_raw,
+                "gender_raw": gender_raw,
+                "age_raw": age_raw,
+                "village_raw": village_raw,
+                "patient_taluka_raw": patient_taluka_input,
+                "patient_phone_raw": patient_phone_raw,
+                "service_facility_type": facility_type,
+                "opd_category_raw": opd_category_raw or opd_category,
+                "referred_by_who": referred_by_who,
+                "mmu_source": mmu_source_resolved,
+                "departments_raw": department_input,
+                "other_facility_raw": other_facility_raw or "",
+                "referring_doctor_raw": doctor_input,
+                "referred_doctor_raw": doctor_input,
+                "additional_notes_raw": additional_notes_raw,
+                "glific_referrer_name": referrer_full_name,
+            })
+            raw_doc.insert(ignore_permissions=True)
+            frappe.db.commit()
 
-        # Slow network/matching work runs in a worker so Glific gets its reply before the webhook times out
-        frappe.enqueue(
-            "referral.api.process_referral_after_create",
-            queue="short",
-            enqueue_after_commit=True,
-            referral_name=referral_doc.name,
-        )
+            # Create Patient Referral
+            referral_doc = frappe.get_doc({
+                "doctype": "Patient Referral",
+                "referral_date": referral_date_value,
+                "referral_recorded_date": today(),
+                "status": "Pending",
+                "referrer": referrer,
+                "referrer_name": referrer_full_name,
+                "referrer_phone": contact_phone,
+                "referrer_department": referrer_department,
+                "referrer_latitude": actual_lat,
+                "referrer_longitude": actual_lon,
+                "referred_by_who": referred_by_resolved,
+                "mmu_source": mmu_source_resolved,
+                "phc": phc or "",
+                "patient_name": patient_name,
+                "patient_father_name": father_name,
+                "patient_gender": patient_gender,
+                "patient_age": patient_age,
+                "patient_village": patient_village or "",
+                "patient_taluka": patient_taluka_resolved or "",
+                "patient_phone": patient_phone_raw,
+                "additional_notes": additional_notes_raw,
+                "service_facility_type": facility_type,
+                "opd_category": opd_category_input or "",
+                "opd_departments": opd_dept or "",
+                "other_facility_name": other_facility_raw or "",
+                "referring_doctor": referring_doctor,
+                "referred_doctor": referring_doctor,
+                "raw_patient_data": raw_doc.name,
+            })
+            referral_doc.flags.ignore_mandatory = True
+            referral_doc.flags.defer_census_match = True
+            referral_doc.insert(ignore_permissions=True)
+            frappe.db.commit()
+
+            # Link raw doc back
+            raw_doc.patient_referral = referral_doc.name
+            raw_doc.save(ignore_permissions=True)
+            frappe.db.commit()
+
+            # Slow network/matching work runs in a worker so Glific gets its reply before the webhook times out
+            # The referral is already saved, so a queue outage must not turn this into "Referral Failed"
+            try:
+                frappe.enqueue(
+                    "referral.api.process_referral_after_create",
+                    queue="short",
+                    enqueue_after_commit=True,
+                    referral_name=referral_doc.name,
+                )
+            except Exception:
+                frappe.log_error(frappe.get_traceback(), f"Referral post-processing not queued: {referral_doc.name}")
 
         # Format date as dd-mm-yyyy
         from frappe.utils import getdate
