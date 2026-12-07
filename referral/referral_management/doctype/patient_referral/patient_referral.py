@@ -83,6 +83,9 @@ class PatientReferral(Document):
     def after_insert(self):
         """Preliminary auto-match on creation — exact matches get auto-saved,
         multiple matches are flagged for admin review. Also links matching MMU visits."""
+        # create_referral (Glific webhook) runs this in a background job instead
+        if self.flags.defer_census_match:
+            return
         self.match_with_census()
         self.link_matching_mmu_visit()
 
