@@ -555,7 +555,7 @@ def google_input_transliterate(text: str, target_lang: str = "mr", timeout: floa
     responses = {}
     if to_fetch:
         with ThreadPoolExecutor(max_workers=min(len(to_fetch), 8)) as pool:
-            responses = dict(zip(to_fetch, pool.map(fetch, to_fetch)))
+            responses = dict(zip(to_fetch, pool.map(fetch, to_fetch), strict=True))
 
     for word in words:
         if word.lower() not in responses:
@@ -1788,7 +1788,7 @@ def send_patient_notification(patient_phone: str, patient_name: str, reference_n
             hsm_res.raise_for_status()
             frappe.logger().info(f"Patient notification sent to {phone} for referral {reference_number}")
         
-    except Exception as e:
+    except Exception:
         frappe.log_error(frappe.get_traceback(), f"Patient Notification Failed: {reference_number}")
 
 
