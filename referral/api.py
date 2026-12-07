@@ -1795,8 +1795,10 @@ def send_patient_notification(patient_phone: str, patient_name: str, reference_n
 
 def process_referral_after_create(referral_name: str) -> None:
     doc = frappe.get_doc("Patient Referral", referral_name)
-    # create_referral inserts with ignore_mandatory (referrer may be unregistered); the match's save() needs the same
+    # create_referral inserts as Guest with ignore_mandatory/ignore_permissions (referrer may be unregistered);
+    # the match's save() runs as the same user and needs the same flags
     doc.flags.ignore_mandatory = True
+    doc.flags.ignore_permissions = True
 
     try:
         if doc.additional_notes and is_devanagari(doc.additional_notes):
