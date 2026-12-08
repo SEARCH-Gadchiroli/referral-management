@@ -106,8 +106,16 @@
                 <span class="font-semibold text-blue-700">{{ referral?.opd_departments || '-' }}</span>
               </div>
               <div>
+                <span class="text-[10px] text-slate-400 block">Specialist OPD Date</span>
+                <span>{{ referral?.specialist_opd_date || '-' }}</span>
+              </div>
+              <div>
                 <span class="text-[10px] text-slate-400 block">Referred Doctor</span>
                 <span>{{ referral?.referred_doctor || '-' }}</span>
+              </div>
+              <div v-if="referral?.reason_of_referral" class="col-span-2">
+                <span class="text-[10px] text-slate-400 block">Reason of Referral</span>
+                <span class="whitespace-pre-line">{{ referral.reason_of_referral }}</span>
               </div>
             </div>
           </div>

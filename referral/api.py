@@ -206,7 +206,7 @@ VILLAGE_MESSAGES = {
     "did_you_mean": {
         "en": "Do you mean one of these villages? Please reply with the correct option number:",
         "hi": "क्या आपका मतलब इनमें से कोई गाँव है? कृपया सही विकल्प नंबर के साथ जवाब दें:",
-        "mr": "मला खालीलपैकी एक गाव वाटते का? कृपया योग्य पर्याय क्रमांक निवडून पाठवा:",
+        "mr": "तुम्हाला खालीलपैकी एक गाव वाटते का? कृपया योग्य पर्याय क्रमांक निवडून पाठवा:",
     },
     "none_of_these": {
         "en": "None of these - Type again",
@@ -1325,38 +1325,68 @@ def clean_glific_value(val):
     return val_str
 
 
+def _normalize_devanagari_digits(text: str) -> str:
+    """Convert Devanagari digits (०-९) to ASCII digits (0-9)."""
+    if not text:
+        return text
+    digit_map = str.maketrans("०१२३४५६७८९", "0123456789")
+    return str(text).translate(digit_map)
+
+
 def parse_date(date_str):
     """Handle DD/MM/YYYY from Glific and YYYY-MM-DD from Frappe"""
     cleaned = clean_glific_value(date_str)
     if not cleaned:
         return None
 
+    cleaned = _normalize_devanagari_digits(cleaned).strip()
+
     # Handle "today" / "aaj" / "आज" sent literally by Glific
     if cleaned.lower().strip() in ("today", "aaj", "आज"):
         from frappe.utils import today as frappe_today
         return getdate(frappe_today())
 
-    # DD/MM/YYYY format from Glific
+    # DD/MM/YYYY or DD/MM/YY format from Glific
     if "/" in cleaned:
         from datetime import datetime
-        try:
-            return datetime.strptime(cleaned, "%d/%m/%Y").date()
-        except ValueError:
-            pass
-            
-    # DD-MM-YYYY format from Glific
-    if "-" in cleaned and len(cleaned.split("-")[0]) == 2:
+        for fmt in ("%d/%m/%Y", "%d/%m/%y"):
+            try:
+                return datetime.strptime(cleaned, fmt).date()
+            except ValueError:
+                pass
+
+    # DD-MM-YYYY or DD-MM-YY format from Glific
+    if "-" in cleaned and len(cleaned.split("-")[0]) <= 2:
         from datetime import datetime
-        try:
-            return datetime.strptime(cleaned, "%d-%m-%Y").date()
-        except ValueError:
-            pass
-            
+        for fmt in ("%d-%m-%Y", "%d-%m-%y"):
+            try:
+                return datetime.strptime(cleaned, fmt).date()
+            except ValueError:
+                pass
+
     # Standard YYYY-MM-DD
     try:
         return getdate(cleaned)
     except Exception:
         return None
+
+
+def parse_specialist_opd_date(date_str, lang: str = "mr"):
+    """Parse Specialist OPD date from Glific (DD/MM/YYYY, DD-MM-YYYY, or YYYY-MM-DD)."""
+    cleaned = clean_glific_value(date_str)
+    if not cleaned:
+        return None
+
+    parsed = parse_date(cleaned)
+    if not parsed:
+        if lang == "hi":
+            frappe.throw("स्पेशलिस्ट OPD की तारीख अमान्य है। कृपया दिन/महीना/साल (DD/MM/YYYY) के प्रारूप में लिखें।")
+        elif lang == "en":
+            frappe.throw("Invalid Specialist OPD date. Please enter the date in DD/MM/YYYY format.")
+        else:
+            frappe.throw("स्पेशलिस्ट OPD ची तारीख अवैध आहे. कृपया दिवस/महिना/वर्ष (DD/MM/YYYY) या स्वरूपात टाका.")
+
+    return parsed
 
 
 def parse_referral_date(date_str):
@@ -1838,6 +1868,8 @@ def create_referral(
     service_facility_type: str = "",
     opd_category_raw: str = "",
     opd_category: str = "",
+    specialist_opd_date_raw: str = "",
+    specialist_opd_date: str = "",
     departments_raw: str = "",
     opd_department_raw: str = "",
     opd_department: str = "",
@@ -1845,6 +1877,8 @@ def create_referral(
     referring_doctor_raw: str = "",
     referred_doctor_raw: str = "",
     referred_doctor: str = "",
+    reason_of_referral_raw: str = "",
+    reason_of_referral: str = "",
     additional_notes_raw: str = "",
     referrer_latitude: str = "",
     referrer_longitude: str = "",
@@ -1889,6 +1923,8 @@ def create_referral(
                         service_facility_type = service_facility_type or data.get("service_facility_type") or data.get("facility_type") or ""
                         opd_category_raw = opd_category_raw or data.get("opd_category_raw") or data.get("opd_category") or ""
                         opd_category = opd_category or data.get("opd_category") or ""
+                        specialist_opd_date_raw = specialist_opd_date_raw or data.get("specialist_opd_date_raw") or data.get("specialist_opd_date") or data.get("speciality_opd_date_raw") or data.get("speciality_opd_date") or ""
+                        specialist_opd_date = specialist_opd_date or data.get("specialist_opd_date") or data.get("speciality_opd_date") or ""
                         departments_raw = departments_raw or data.get("departments_raw") or data.get("opd_department_raw") or data.get("opd_department") or data.get("department") or ""
                         opd_department_raw = opd_department_raw or data.get("opd_department_raw") or ""
                         opd_department = opd_department or data.get("opd_department") or ""
@@ -1896,6 +1932,8 @@ def create_referral(
                         referring_doctor_raw = referring_doctor_raw or data.get("referring_doctor_raw") or data.get("referred_doctor_raw") or data.get("referring_doctor") or data.get("referred_doctor") or ""
                         referred_doctor_raw = referred_doctor_raw or data.get("referred_doctor_raw") or ""
                         referred_doctor = referred_doctor or data.get("referred_doctor") or ""
+                        reason_of_referral_raw = reason_of_referral_raw or data.get("reason_of_referral_raw") or data.get("reason_of_referral") or data.get("reason_for_referral") or data.get("referral_reason") or ""
+                        reason_of_referral = reason_of_referral or data.get("reason_of_referral") or data.get("reason_for_referral") or data.get("referral_reason") or ""
                         additional_notes_raw = additional_notes_raw or data.get("additional_notes_raw") or data.get("additional_notes") or data.get("notes") or ""
                         referrer_latitude = referrer_latitude or data.get("referrer_latitude") or data.get("latitude") or ""
                         referrer_longitude = referrer_longitude or data.get("referrer_longitude") or data.get("longitude") or ""
@@ -1925,6 +1963,8 @@ def create_referral(
         service_facility_type = clean_glific_value(service_facility_type)
         opd_category_raw = clean_glific_value(opd_category_raw)
         opd_category = clean_glific_value(opd_category)
+        specialist_opd_date_raw = clean_glific_value(specialist_opd_date_raw)
+        specialist_opd_date = clean_glific_value(specialist_opd_date)
         departments_raw = clean_glific_value(departments_raw)
         opd_department_raw = clean_glific_value(opd_department_raw)
         opd_department = clean_glific_value(opd_department)
@@ -1932,6 +1972,8 @@ def create_referral(
         referring_doctor_raw = clean_glific_value(referring_doctor_raw)
         referred_doctor_raw = clean_glific_value(referred_doctor_raw)
         referred_doctor = clean_glific_value(referred_doctor)
+        reason_of_referral_raw = clean_glific_value(reason_of_referral_raw)
+        reason_of_referral = clean_glific_value(reason_of_referral)
         additional_notes_raw = clean_glific_value(additional_notes_raw)
         patient_phone_raw = clean_glific_value(patient_phone_raw)
         referred_by_who = clean_glific_value(referred_by_who)
@@ -1960,10 +2002,35 @@ def create_referral(
             return {"success": False, "error": str(e)}
         patient_taluka_input = patient_taluka_raw or patient_taluka or taluka_raw
         
+        # Clean language parameter early so localized validation errors work
+        lang = (clean_glific_value(language) or "mr").strip().lower()
+        if lang not in ("en", "hi", "mr"):
+            lang = "mr"
+
         # Only resolve category if facility is SEARCH
         opd_category_input = ""
         if facility_type == "SEARCH":
             opd_category_input = resolve_opd_category(opd_category_raw or opd_category)
+
+        specialist_opd_date_input = (
+            specialist_opd_date_raw
+            or specialist_opd_date
+            or clean_glific_value(kwargs.get("specialist_opd_date_raw"))
+            or clean_glific_value(kwargs.get("specialist_opd_date"))
+            or clean_glific_value(kwargs.get("speciality_opd_date_raw"))
+            or clean_glific_value(kwargs.get("speciality_opd_date"))
+            or ""
+        )
+        specialist_opd_date_value = None
+        if specialist_opd_date_input and (
+            (facility_type == "SEARCH" and opd_category_input == "Specialist OPD")
+            or not opd_category_input
+        ):
+            try:
+                specialist_opd_date_value = parse_specialist_opd_date(specialist_opd_date_input, lang=lang)
+            except frappe.ValidationError as e:
+                # Keep HTTP status 200 so Glific's webhook routes to Success
+                return {"success": False, "error": str(e)}
             
         department_input = opd_department_raw or opd_department or departments_raw
         doctor_input = referring_doctor_raw or referred_doctor_raw or referred_doctor
@@ -2034,6 +2101,19 @@ def create_referral(
         patient_name = transliterate_to_roman(patient_name_raw)
         father_name = transliterate_to_roman(father_name_raw)
 
+        # Translate reason of referral and additional notes to English (meaning, not transliteration)
+        reason_of_referral_input = (
+            reason_of_referral_raw
+            or reason_of_referral
+            or clean_glific_value(kwargs.get("reason_of_referral_raw"))
+            or clean_glific_value(kwargs.get("reason_of_referral"))
+            or clean_glific_value(kwargs.get("reason_for_referral"))
+            or clean_glific_value(kwargs.get("referral_reason"))
+            or ""
+        )
+        reason_of_referral_en = translate_to_english(reason_of_referral_input) if reason_of_referral_input else ""
+        additional_notes = translate_to_english(additional_notes_raw)
+        
         # Referring Doctor resolution
         referring_doctor = resolve_referred_doctor(doctor_input)
         
@@ -2078,13 +2158,15 @@ def create_referral(
                 "patient_phone_raw": patient_phone_raw,
                 "service_facility_type": facility_type,
                 "opd_category_raw": opd_category_raw or opd_category,
-                "referred_by_who": referred_by_who,
+                "specialist_opd_date_raw": specialist_opd_date_input or "",
+            "referred_by_who": referred_by_who,
                 "mmu_source": mmu_source_resolved,
                 "departments_raw": department_input,
                 "other_facility_raw": other_facility_raw or "",
                 "referring_doctor_raw": doctor_input,
                 "referred_doctor_raw": doctor_input,
-                "additional_notes_raw": additional_notes_raw,
+                "reason_of_referral_raw": reason_of_referral_input or "",
+            "additional_notes_raw": additional_notes_raw,
                 "glific_referrer_name": referrer_full_name,
             })
             raw_doc.insert(ignore_permissions=True)
@@ -2112,11 +2194,13 @@ def create_referral(
                 "patient_village": patient_village or "",
                 "patient_taluka": patient_taluka_resolved or "",
                 "patient_phone": patient_phone_raw,
-                "additional_notes": additional_notes_raw,
+                "reason_of_referral": reason_of_referral_en,
+            "additional_notes": additional_notes_raw,
                 "service_facility_type": facility_type,
                 "opd_category": opd_category_input or "",
                 "opd_departments": opd_dept or "",
-                "other_facility_name": other_facility_raw or "",
+                "specialist_opd_date": specialist_opd_date_value,
+            "other_facility_name": other_facility_raw or "",
                 "referring_doctor": referring_doctor,
                 "referred_doctor": referring_doctor,
                 "raw_patient_data": raw_doc.name,
@@ -2153,10 +2237,12 @@ def create_referral(
             except Exception:
                 ref_date_str = str(referral_doc.referral_date)
 
-        # Clean language parameter
-        lang = (clean_glific_value(language) or "mr").strip().lower()
-        if lang not in ("en", "hi", "mr"):
-            lang = "mr"
+        specialist_opd_date_str = ""
+        if referral_doc.specialist_opd_date:
+            try:
+                specialist_opd_date_str = getdate(referral_doc.specialist_opd_date).strftime("%d-%m-%Y")
+            except Exception:
+                specialist_opd_date_str = str(referral_doc.specialist_opd_date)
 
         # Localized patient, facility, and OPD values
         from concurrent.futures import ThreadPoolExecutor
@@ -2186,6 +2272,14 @@ def create_referral(
         referred_by_line_mr = f"रेफर करणारे: {referred_by_who_display}\n" if referred_by_who_display else ""
         referred_by_line_hi = f"रेफर करने वाले: {referred_by_who_display}\n" if referred_by_who_display else ""
         referred_by_line_en = f"Referred By: {referred_by_who_display}\n" if referred_by_who_display else ""
+        specialist_date_line_mr = f"स्पेशलिस्ट OPD तारीख: {specialist_opd_date_str}\n" if specialist_opd_date_str else ""
+        specialist_date_line_hi = f"स्पेशलिस्ट OPD तारीख: {specialist_opd_date_str}\n" if specialist_opd_date_str else ""
+        specialist_date_line_en = f"Specialist OPD Date: {specialist_opd_date_str}\n" if specialist_opd_date_str else ""
+        reason_display_local = reason_of_referral_input or referral_doc.reason_of_referral or ""
+        reason_display_en = referral_doc.reason_of_referral or reason_of_referral_input or ""
+        reason_line_mr = f"रेफर करण्याचे कारण: {reason_display_local}\n" if reason_display_local else ""
+        reason_line_hi = f"रेफर करने का कारण: {reason_display_local}\n" if reason_display_local else ""
+        reason_line_en = f"Reason of Referral: {reason_display_en}\n" if reason_display_en else ""
 
         if lang == "mr":
             formatted_text = (
@@ -2197,6 +2291,8 @@ def create_referral(
                 f"रेफरलची तारीख: {ref_date_str}\n"
                 f"रुग्णालय: {facility_display}\n"
                 f"ओपीडी (OPD): {opd_display}\n"
+                f"{specialist_date_line_mr}"
+                f"{reason_line_mr}"
                 f"गावाचे नाव: {village_display}\n"
                 f"{referred_by_line_mr}\n"
                 f"{patient_instruction}"
@@ -2211,6 +2307,8 @@ def create_referral(
                 f"रेफरल तिथि: {ref_date_str}\n"
                 f"अस्पताल: {facility_display}\n"
                 f"ओपीडी (OPD): {opd_display}\n"
+                f"{specialist_date_line_hi}"
+                f"{reason_line_hi}"
                 f"गाँव का नाम: {village_display}\n"
                 f"{referred_by_line_hi}\n"
                 f"{patient_instruction}"
@@ -2225,6 +2323,8 @@ def create_referral(
                 f"Referral Date: {ref_date_str}\n"
                 f"Hospital: {facility_display}\n"
                 f"OPD: {opd_display}\n"
+                f"{specialist_date_line_en}"
+                f"{reason_line_en}"
                 f"Village Name: {village_display}\n"
                 f"{referred_by_line_en}\n"
                 f"{patient_instruction}"
@@ -2253,6 +2353,8 @@ def create_referral(
             "service_facility_type": facility_display,
             "opd": opd_display,
             "opd_department": opd_display,
+            "specialist_opd_date": specialist_opd_date_str,
+            "reason_of_referral": referral_doc.reason_of_referral or "",
             "referred_by_who": referred_by_who_display,
             "referredbywho": referred_by_who_display,
             "referred_by": referred_by_who_display,
@@ -2267,6 +2369,8 @@ def create_referral(
                 "patient_gender": gender_display_val,
                 "hospital": facility_display,
                 "opd": opd_display,
+                "specialist_opd_date": specialist_opd_date_str,
+                "reason_of_referral": referral_doc.reason_of_referral or "",
                 "village_name": village_display,
                 "referred_by_who": referred_by_who_display,
                 "referredbywho": referred_by_who_display,
@@ -2408,6 +2512,13 @@ def get_referral(
             except Exception:
                 ref_date_display = str(referral.referral_date)
 
+        specialist_opd_date_display = ""
+        if getattr(referral, "specialist_opd_date", None):
+            try:
+                specialist_opd_date_display = getdate(referral.specialist_opd_date).strftime("%d-%m-%Y")
+            except Exception:
+                specialist_opd_date_display = str(referral.specialist_opd_date)
+
         referred_to_display = f"{facility_display} ({opd_display})" if opd_display and opd_display != facility_display else facility_display
 
         # Flat structure for Glific
@@ -2425,10 +2536,13 @@ def get_referral(
             "patient_phone": referral.patient_phone or "",
             "referral_date": ref_date_display,
             "referral_date_raw": str(referral.referral_date or ""),
+            "specialist_opd_date": specialist_opd_date_display,
+            "specialist_opd_date_raw": str(getattr(referral, "specialist_opd_date", None) or ""),
             "hospital": facility_display,
             "facility": facility_display,
             "opd": opd_display,
             "opd_department": opd_display,
+            "reason_of_referral": getattr(referral, "reason_of_referral", None) or "",
             "referred_to": referred_to_display,
             "referred_by_who": referred_by_who_display,
             "referredbywho": referred_by_who_display,
@@ -2454,10 +2568,12 @@ def get_referral(
             "village_name": village_display,
             "village": village_display,
             "referral_date": ref_date_display,
+            "specialist_opd_date": specialist_opd_date_display,
             "hospital": facility_display,
             "facility": facility_display,
             "opd": opd_display,
             "opd_department": opd_display,
+            "reason_of_referral": getattr(referral, "reason_of_referral", None) or "",
             "referred_to": referred_to_display,
             "referred_by_who": referred_by_who_display,
             "referredbywho": referred_by_who_display,
@@ -2471,6 +2587,7 @@ def get_referral(
             "reference_number": referral.reference_number,
             "referral_id": referral.reference_number,
             "referral_date": ref_date_display,
+            "specialist_opd_date": specialist_opd_date_display,
             "status": referral.status or "",
             "referrer_name": referrer_name,
             "referrer_phone": referral.referrer_phone or "",
@@ -2493,6 +2610,7 @@ def get_referral(
             "referred_by": referred_by_who_display,
             "mmu_source": referral.mmu_source or "",
             "referred_doctor": referral.referred_doctor or "",
+            "reason_of_referral": getattr(referral, "reason_of_referral", None) or "",
             "additional_notes": referral.additional_notes or "",
             "match_status": referral.match_status or "",
             "tribal_classification": referral.tribal_classification or "",
@@ -4385,8 +4503,8 @@ def _get_filtered_referrals(form_dict):
 			referrer, referrer_name, referrer_phone, referrer_department,
 			patient_name, patient_father_name, patient_gender, patient_age,
 			patient_village, patient_taluka, service_facility_type, opd_category,
-			other_facility_name, patient_phone, phc, opd_departments, referred_doctor,
-			referred_by_who, additional_notes, hospital_registration_number, visit_date, 
+			other_facility_name, patient_phone, phc, opd_departments, specialist_opd_date, referred_doctor,
+			referred_by_who, reason_of_referral, additional_notes, hospital_registration_number, visit_date, 
 			facility_visited, tribal_classification, census_match, census_member_id,
 			matched_member_name, match_status, creation
 		FROM `tabPatient Referral`
@@ -4438,10 +4556,10 @@ def export_referrals_excel():
 		"Point of Referral", "Referrer Name", "Referrer Phone", "Referrer Dept",
 		"Patient Name", "Father's Name", "Gender", "Age", "Phone",
 		"Village", "Taluka", "Tribal Classification", "Service Facility Type",
-		"OPD Category", "OPD Department", "Referred Doctor", "PHC",
+		"OPD Category", "OPD Department", "Specialist OPD Date", "Referred Doctor", "PHC",
 		"Facility Visited", "Hospital Reg No", "Visit Date",
 		"Citizen Linkage", "Census Member ID", "Census Household",
-		"Supervisor Visit Date", "Supervisor Name", "Supervisor Recorded On", "Notes"
+		"Supervisor Visit Date", "Supervisor Name", "Supervisor Recorded On", "Reason of Referral", "Notes"
 	]]
 
 	supervisor_map = _latest_supervisor_visits([r.get("name") for r in referrals if r.get("name")])
@@ -4468,6 +4586,7 @@ def export_referrals_excel():
 			ref.get("service_facility_type") or "",
 			ref.get("opd_category") or "",
 			ref.get("opd_departments") or "",
+			format_date(ref.get("specialist_opd_date")) if ref.get("specialist_opd_date") else "",
 			ref.get("referred_doctor") or "",
 			ref.get("phc") or "",
 			ref.get("facility_visited") or "",
@@ -4479,6 +4598,7 @@ def export_referrals_excel():
 			_fmt_date(visit.get("visit_date")),
 			visit.get("supervisor_name") or "",
 			_fmt_datetime(visit.get("creation")),
+			ref.get("reason_of_referral") or "",
 			frappe.utils.strip_html(ref.get("additional_notes") or "") if ref.get("additional_notes") else ""
 		])
 
@@ -4917,8 +5037,8 @@ def get_portal_referrals(
             referrer, referrer_name, referrer_phone, referrer_department,
             patient_name, patient_father_name, patient_gender, patient_age,
             patient_village, patient_taluka, service_facility_type, opd_category,
-            other_facility_name, patient_phone, phc, opd_departments, referred_doctor,
-            referred_by_who, additional_notes, hospital_registration_number, visit_date, 
+            other_facility_name, patient_phone, phc, opd_departments, specialist_opd_date, referred_doctor,
+            referred_by_who, mmu_source, reason_of_referral, additional_notes, hospital_registration_number, visit_date, 
             facility_visited, tribal_classification, census_match, census_member_id,
             matched_member_name, matched_member_age, match_confidence, match_status,
             mmu_patient_record, creation
@@ -4930,7 +5050,7 @@ def get_portal_referrals(
     referrals = frappe.db.sql(query, values, as_dict=True)
 
     for ref in referrals:
-        for date_field in ("referral_date", "referral_recorded_date", "visit_date"):
+        for date_field in ("referral_date", "referral_recorded_date", "visit_date", "specialist_opd_date"):
             if ref.get(date_field):
                 ref[date_field] = _fmt_date(ref[date_field])
 

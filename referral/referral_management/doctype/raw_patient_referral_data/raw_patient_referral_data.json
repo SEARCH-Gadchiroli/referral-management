@@ -24,12 +24,14 @@
   "patient_phone_raw",
   "service_facility_type",
   "opd_category_raw",
+  "specialist_opd_date_raw",
   "referred_by_who",
   "mmu_source",
   "departments_raw",
   "other_facility_raw",
   "referring_doctor_raw",
   "referred_doctor_raw",
+  "reason_of_referral_raw",
   "additional_notes_raw",
   "processing_section",
   "patient_referral"
@@ -126,6 +128,11 @@
    "label": "OPD Category (Raw)"
   },
   {
+   "fieldname": "specialist_opd_date_raw",
+   "fieldtype": "Data",
+   "label": "Specialist OPD Date (Raw)"
+  },
+  {
    "fieldname": "referred_by_who",
    "fieldtype": "Data",
    "label": "Referred By Who"
@@ -156,6 +163,11 @@
    "label": "Referred Doctor (Raw)"
   },
   {
+   "fieldname": "reason_of_referral_raw",
+   "fieldtype": "Long Text",
+   "label": "Reason of Referral (Raw)"
+  },
+  {
    "fieldname": "additional_notes_raw",
    "fieldtype": "Long Text",
    "label": "Additional Notes (Raw)"
@@ -175,7 +187,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-07-01 10:00:00.000000",
+ "modified": "2026-12-05 15:45:00.000000",
  "modified_by": "Administrator",
  "module": "Referral Management",
  "name": "Raw Patient Referral Data",
