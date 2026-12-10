@@ -33,8 +33,10 @@ class PatientReferral(Document):
         patient_village: DF.Link | None
         phc: DF.Link | None
         raw_patient_data: DF.Link | None
+        reason_of_referral: DF.SmallText | None
         reference_number: DF.Data
         referral_date: DF.Date
+        specialist_opd_date: DF.Date | None
         referred_by_who: DF.Literal["", "MMU Doctor", "MHD counsellor", "Muktipath Karyakarta", "ASHA", "CHW", "Supervisor", "Vision Technician", "MPU Physiotherapist"]
         referred_doctor: DF.Literal[
             "",

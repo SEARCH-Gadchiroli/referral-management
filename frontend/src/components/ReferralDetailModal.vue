@@ -246,6 +246,10 @@
                 <span class="font-bold text-blue-700 dark:text-blue-400 text-sm">{{ referral?.opd_departments || '-' }}</span>
               </div>
               <div>
+                <span class="text-slate-400 block text-[11px]">Specialist OPD Date</span>
+                <span class="font-medium text-slate-800 dark:text-slate-200">{{ referral?.specialist_opd_date || '-' }}</span>
+              </div>
+              <div>
                 <span class="text-slate-400 block text-[11px]">Facility Actually Visited</span>
                 <span class="font-medium text-slate-800 dark:text-slate-200">{{ referral?.facility_visited || '-' }}</span>
               </div>
@@ -257,6 +261,14 @@
                 <span class="text-slate-400 block text-[11px]">Visit Date</span>
                 <span class="font-medium text-slate-800 dark:text-slate-200">{{ referral?.visit_date || '-' }}</span>
               </div>
+            </div>
+          </div>
+
+          <!-- Reason of Referral -->
+          <div v-if="referral?.reason_of_referral">
+            <h3 class="text-sm font-bold text-slate-900 dark:text-slate-100 mb-2">Reason of Referral</h3>
+            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-xs text-slate-700 dark:text-slate-300 leading-relaxed whitespace-pre-line">
+              {{ referral.reason_of_referral }}
             </div>
           </div>
 

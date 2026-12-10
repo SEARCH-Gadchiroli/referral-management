@@ -42,7 +42,9 @@
   "tribal_classification",
   "opd_section",
   "opd_departments",
+  "specialist_opd_date",
   "referred_doctor",
+  "reason_of_referral",
   "additional_notes",
   "visit_section",
   "hospital_registration_number",
@@ -292,11 +294,22 @@
    "reqd": 0
   },
   {
+   "depends_on": "eval:doc.opd_category=='Specialist OPD'",
+   "fieldname": "specialist_opd_date",
+   "fieldtype": "Date",
+   "label": "Specialist OPD Date"
+  },
+  {
    "fieldname": "referred_doctor",
    "fieldtype": "Select",
    "in_list_view": 1,
    "label": "Referred Doctor",
    "options": "\nDr Kunal Vidhale\nDr Adhya Dubey\nDr Sanjeev Kumar\nDr Ashwini Shinde\nDr Sayali Shinde\nDr Mrunali Chaudhari\nDr Shrirang Pathak\nDr Pritam Dorlikar\nDr Rohini Wankhede\nDr Aditya Agrawal\nDr Ganesh Kudmethe\nDr Parmanand Nikas\nDr Datta Bhalavi\nOther"
+  },
+  {
+   "fieldname": "reason_of_referral",
+   "fieldtype": "Small Text",
+   "label": "Reason of Referral"
   },
   {
    "fieldname": "additional_notes",
@@ -366,7 +379,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-07-01 10:00:00.000000",
+ "modified": "2026-12-05 15:45:00.000000",
  "modified_by": "Administrator",
  "module": "Referral Management",
  "name": "Patient Referral",

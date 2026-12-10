@@ -25,6 +25,7 @@ class RawPatientReferralData(Document):
 		patient_phone_raw: DF.Data | None
 		patient_referral: DF.Link | None
 		patient_taluka_raw: DF.Data | None
+		reason_of_referral_raw: DF.LongText | None
 		received_at: DF.Datetime | None
 		referral_date_raw: DF.Data | None
 		referred_doctor_raw: DF.Data | None
@@ -32,6 +33,7 @@ class RawPatientReferralData(Document):
 		referrer_longitude: DF.Float
 		referrer_village: DF.Data | None
 		selected_phc: DF.Data | None
+		specialist_opd_date_raw: DF.Data | None
 		village_raw: DF.Data | None
 		service_facility_type: DF.Data | None
 		other_facility_raw: DF.Data | None
