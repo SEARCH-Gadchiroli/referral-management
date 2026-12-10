@@ -13,8 +13,13 @@ class VillageProfile(Document):
 
 	if TYPE_CHECKING:
 		from frappe.types import DF
-		from referral.referral_management.doctype.village_key_personnel.village_key_personnel import VillageKeyPersonnel
-		from referral.referral_management.doctype.village_mobile_networks.village_mobile_networks import VillageMobileNetworks
+
+		from referral.referral_management.doctype.village_key_personnel.village_key_personnel import (
+			VillageKeyPersonnel,
+		)
+		from referral.referral_management.doctype.village_mobile_networks.village_mobile_networks import (
+			VillageMobileNetworks,
+		)
 
 		anganwadi_center: DF.Link | None
 		bank_branch: DF.Link | None
@@ -54,9 +59,9 @@ class VillageProfile(Document):
 	from typing import TYPE_CHECKING
 
 	if TYPE_CHECKING:
+		from frappe.types import DF
 		from village_key_personnel import VillageKeyPersonnel
 		from village_mobile_networks import VillageMobileNetworks
-		from frappe.types import DF
 
 		anganwadi_center: DF.Link | None
 		bank_branch: DF.Link | None

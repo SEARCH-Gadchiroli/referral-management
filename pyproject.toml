@@ -36,6 +36,8 @@ select = [
     "RUF",
 ]
 ignore = [
+    "RUF001", # ambiguous unicode in strings - Marathi text is intentional
+    "RUF002", # ambiguous unicode in docstrings - Marathi text is intentional
     "B017", # assertRaises(Exception) - should be more specific
     "B018", # useless expression, not assigned to anything
     "B023", # function doesn't bind loop variable - will have last iteration's value
