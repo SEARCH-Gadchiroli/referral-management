@@ -56,6 +56,5 @@ jspm_packages/
 # Aider AI Chat
 .aider*
 
-# One-off operational plans, kept locally only
-SYNC_REFERRAL_DATES.md
-PROD_MUKTIPATH_VILLAGE_UPDATE_PLAN.md
+*_PLAN.md
+SYNC_*.md
