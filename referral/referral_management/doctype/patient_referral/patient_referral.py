@@ -2,6 +2,8 @@ import frappe
 from frappe.model.document import Document
 from frappe.utils import today
 
+from referral.census_matching import get_census_matches
+
 
 class PatientReferral(Document):
 	# begin: auto-generated types
@@ -147,119 +149,17 @@ class PatientReferral(Document):
 
 	def _get_census_matches(self):
 		"""
-		Core matching logic: find Census Family Member records matching patient.
+		Find Census Family Member records matching this patient.
 		Returns a list of match dicts with confidence scores.
 		Does NOT save anything — caller decides what to do with results.
 		"""
-		if not self.patient_village or not self.patient_name:
-			return []
-
-		# Parse patient first name and father name
-		name_parts = self.patient_name.strip().split()
-		patient_first = name_parts[0] if name_parts else ""
-		# Father name from dedicated field, fallback to middle name
-		father_name = (
-			self.patient_father_name.strip()
-			if self.patient_father_name
-			else (name_parts[1] if len(name_parts) > 1 else "")
+		return get_census_matches(
+			patient_name=self.patient_name,
+			village=self.patient_village,
+			father_name=self.patient_father_name,
+			gender=self.patient_gender,
+			age=self.patient_age,
 		)
-		patient_father_first = father_name.split()[0].lower() if father_name else ""
-
-		# Normalize gender for Census Family Member (Census uses Link to Gender Master)
-		gender_name = frappe.db.get_value("Gender Master", {"gender_name": self.patient_gender}, "name")
-
-		# Find households in patient village
-		households = frappe.get_all(
-			"Census Household", filters={"village": self.patient_village}, fields=["name", "caste_of_head"]
-		)
-
-		if not households:
-			return []
-
-		household_names = [h.name for h in households]
-		household_caste_map = {h.name: h.caste_of_head for h in households}
-
-		# Search family members by first name and gender
-		query = """
-            SELECT
-                cfm.name,
-                cfm.identification_number,
-                cfm.member_name,
-                cfm.age,
-                cfm.gender,
-                cfm.parent as household
-            FROM `tabCensus Family Member` cfm
-            WHERE cfm.parent IN %(households)s
-            AND cfm.member_name LIKE %(first_name)s
-        """
-		params = {
-			"households": household_names,
-			"first_name": f"{patient_first}%",
-		}
-
-		# Add gender filter if we have a valid gender
-		if gender_name:
-			query += " AND cfm.gender = %(gender)s"
-			params["gender"] = gender_name
-
-		matched_members = frappe.db.sql(query, params, as_dict=True)
-
-		if not matched_members:
-			return []
-
-		# Compute confidence for each match
-		results = []
-		for m in matched_members:
-			m_parts = m.member_name.split() if m.member_name else []
-			m_first = m_parts[0].lower() if m_parts else ""
-			m_father = m_parts[1].lower() if len(m_parts) > 1 else ""
-
-			# Get gender display name
-			gender_display = ""
-			if m.gender:
-				gender_display = frappe.db.get_value("Gender Master", m.gender, "gender_name") or ""
-
-			# Get caste info
-			caste = household_caste_map.get(m.household, "")
-
-			# Compute Member ID (e.g. HH-44-149-149-1)
-			id_num = m.identification_number or 1
-			member_id = f"{m.household}-{id_num}"
-
-			# Compute confidence
-			first_match = m_first == patient_first.lower()
-			father_match = patient_father_first and m_father == patient_father_first
-			age_match = m.age == self.patient_age
-
-			if first_match and father_match and age_match:
-				confidence = 100.0
-			elif first_match and father_match:
-				confidence = 95.0
-			elif first_match and age_match:
-				confidence = 80.0
-			elif first_match:
-				confidence = 70.0
-			else:
-				confidence = 50.0
-
-			results.append(
-				{
-					"household": m.household,
-					"member_id": member_id,
-					"identification_number": id_num,
-					"member_name": m.member_name,
-					"member_first_name": m_first.title(),
-					"member_father_name": m_father.title(),
-					"age": m.age or 0,
-					"gender": gender_display,
-					"confidence": confidence,
-					"caste": caste,
-				}
-			)
-
-		# Sort by confidence descending
-		results.sort(key=lambda x: x["confidence"], reverse=True)
-		return results
 
 	def match_with_census(self):
 		"""
