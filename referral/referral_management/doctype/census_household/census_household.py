@@ -13,15 +13,30 @@ class CensusHousehold(Document):
 
 	if TYPE_CHECKING:
 		from frappe.types import DF
-		from referral.referral_management.doctype.census_building_material.census_building_material import CensusBuildingMaterial
-		from referral.referral_management.doctype.census_building_material_floor.census_building_material_floor import CensusBuildingMaterialFloor
-		from referral.referral_management.doctype.census_building_material_roof.census_building_material_roof import CensusBuildingMaterialRoof
-		from referral.referral_management.doctype.census_cooking_fuel.census_cooking_fuel import CensusCookingFuel
-		from referral.referral_management.doctype.census_family_member.census_family_member import CensusFamilyMember
-		from referral.referral_management.doctype.census_household_item.census_household_item import CensusHouseholdItem
+
+		from referral.referral_management.doctype.census_building_material.census_building_material import (
+			CensusBuildingMaterial,
+		)
+		from referral.referral_management.doctype.census_building_material_floor.census_building_material_floor import (
+			CensusBuildingMaterialFloor,
+		)
+		from referral.referral_management.doctype.census_building_material_roof.census_building_material_roof import (
+			CensusBuildingMaterialRoof,
+		)
+		from referral.referral_management.doctype.census_cooking_fuel.census_cooking_fuel import (
+			CensusCookingFuel,
+		)
+		from referral.referral_management.doctype.census_family_member.census_family_member import (
+			CensusFamilyMember,
+		)
+		from referral.referral_management.doctype.census_household_item.census_household_item import (
+			CensusHouseholdItem,
+		)
 		from referral.referral_management.doctype.census_livestock.census_livestock import CensusLivestock
 		from referral.referral_management.doctype.census_occupation.census_occupation import CensusOccupation
-		from referral.referral_management.doctype.census_water_source.census_water_source import CensusWaterSource
+		from referral.referral_management.doctype.census_water_source.census_water_source import (
+			CensusWaterSource,
+		)
 
 		bednet_available: DF.Link | None
 		bednet_usage: DF.Link | None

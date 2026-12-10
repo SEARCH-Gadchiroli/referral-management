@@ -21,8 +21,7 @@ frappe.ui.form.on("Patient Referral", {
 
 	open_census_match_dialog(frm) {
 		frappe.call({
-			method:
-				"referral.referral_management.doctype.patient_referral.patient_referral.search_census_matches",
+			method: "referral.referral_management.doctype.patient_referral.patient_referral.search_census_matches",
 			args: { referral_name: frm.doc.name },
 			freeze: true,
 			freeze_message: __("Searching census records..."),
@@ -78,11 +77,10 @@ frappe.ui.form.on("Patient Referral", {
 						m.confidence >= 100
 							? "green"
 							: m.confidence >= 90
-								? "blue"
-								: m.confidence >= 70
-									? "orange"
-									: "red";
-
+							? "blue"
+							: m.confidence >= 70
+							? "orange"
+							: "red";
 
 					html += `
 						<tr>
@@ -122,8 +120,7 @@ frappe.ui.form.on("Patient Referral", {
 						let selected = matches[parseInt(selected_idx)];
 
 						frappe.call({
-							method:
-								"referral.referral_management.doctype.patient_referral.patient_referral.confirm_census_match",
+							method: "referral.referral_management.doctype.patient_referral.patient_referral.confirm_census_match",
 							args: {
 								referral_name: frm.doc.name,
 								household: selected.household,
@@ -137,9 +134,7 @@ frappe.ui.form.on("Patient Referral", {
 								if (cr.message && cr.message.success) {
 									frappe.show_alert(
 										{
-											message: __(
-												"Census match confirmed!"
-											),
+											message: __("Census match confirmed!"),
 											indicator: "green",
 										},
 										5
@@ -150,9 +145,7 @@ frappe.ui.form.on("Patient Referral", {
 									frappe.msgprint(
 										__(
 											"Error confirming match: " +
-												(cr.message
-													? cr.message.error
-													: "Unknown error")
+												(cr.message ? cr.message.error : "Unknown error")
 										)
 									);
 								}

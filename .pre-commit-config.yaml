@@ -39,6 +39,7 @@ repos:
         exclude: |
             (?x)^(
                 referral/public/dist/.*|
+                referral/public/portal/.*|
                 .*node_modules.*|
                 .*boilerplate.*|
                 referral/templates/includes/.*|
@@ -56,6 +57,7 @@ repos:
         exclude: |
             (?x)^(
                 referral/public/dist/.*|
+                referral/public/portal/.*|
                 cypress/.*|
                 .*node_modules.*|
                 .*boilerplate.*|

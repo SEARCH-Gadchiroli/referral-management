@@ -249,15 +249,15 @@
                     if (res.message === "Logged In" || res.message === "No App") {
                         successMsg.innerText = "Authentication successful! Redirecting...";
                         successMsg.style.display = "block";
-                        
+
                         // Redirect to redirect-to param or portal
                         const urlParams = new URLSearchParams(window.location.search);
                         let redirectTo = urlParams.get("redirect-to") || "/portal";
-                        
+
                         if (redirectTo === "/login" || redirectTo === "login") {
                             redirectTo = "/portal";
                         }
-                        
+
                         window.location.href = redirectTo;
                     } else {
                         showError("Login failed. Please check your credentials.");

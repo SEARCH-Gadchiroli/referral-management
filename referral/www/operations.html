@@ -14,7 +14,7 @@
 {% block page_content %}
 <div style="padding: 20px; background: #e9ecef; min-height: 100vh; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;">
     <div style="max-width: 1400px; margin: 0 auto;">
-        
+
         <!-- HEADER -->
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px;">
             <div>
@@ -52,20 +52,20 @@
         <!-- RENDER INNER CONTENT -->
         <div id="operations-content" style="border-radius: 12px; min-height: 500px;">
             {% if tab == 'referral' %}
-                
+
                 <!-- IFRAME IS THE SAFEST WAY TO ENCAPSULATE DASHBOARD WITHOUT JINJA COLLISIONS -->
                 <!-- We embed the existing dashboard but hide its header via CSS inside it later, or just load it as is -->
                 <iframe src="/dashboard?hide_nav=1" style="width: 100%; height: 1200px; border: none; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); background: white;"></iframe>
 
             {% elif tab == 'tribal_health' %}
-                
+
                 <!-- TRIBAL HEALTH DASHBOARD -->
                 <div style="margin-bottom: 20px; display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px;">
                     <div style="background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); border-left: 5px solid #2ecc71;">
                         <h3 style="margin: 0 0 10px; color: #7f8c8d; font-size: 14px; text-transform: uppercase; font-weight: 600;">Total Sessions</h3>
                         <p style="margin: 0; font-size: 36px; font-weight: 800; color: #2c3e50;">{{ th_total_sessions or 0 }}</p>
                     </div>
-                    
+
                     <div style="background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); border-left: 5px solid #f1c40f;">
                         <h3 style="margin: 0 0 10px; color: #7f8c8d; font-size: 14px; text-transform: uppercase; font-weight: 600;">Total Participants</h3>
                         <p style="margin: 0; font-size: 36px; font-weight: 800; color: #2c3e50;">{{ th_total_participants or 0 }}</p>
@@ -135,7 +135,7 @@
                 </div>
 
             {% elif tab == 'mmu' %}
-            
+
                 <div style="background: white; padding: 50px; border-radius: 12px; text-align: center; box-shadow: 0 4px 15px rgba(0,0,0,0.05);">
                     <div style="font-size: 60px; margin-bottom: 20px;">🚑</div>
                     <h2 style="color: #2c3e50; font-size: 24px; font-weight: 700;">Mobile Medical Unit (MMU) tracking</h2>
@@ -146,7 +146,7 @@
                 </div>
 
             {% elif tab == 'census' %}
-            
+
                <div style="background: white; padding: 50px; border-radius: 12px; text-align: center; box-shadow: 0 4px 15px rgba(0,0,0,0.05);">
                     <div style="font-size: 60px; margin-bottom: 20px;">📊</div>
                     <h2 style="color: #2c3e50; font-size: 24px; font-weight: 700;">Census Data Hub</h2>

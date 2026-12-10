@@ -7,12 +7,7 @@ app_license = "mit"
 
 # Fixtures
 # --------
-fixtures = [
-    {
-        "doctype": "Custom Field",
-        "filters": [["module", "=", "Referral Management"]]
-    }
-]
+fixtures = [{"doctype": "Custom Field", "filters": [["module", "=", "Referral Management"]]}]
 
 # Apps
 # ------------------
@@ -263,7 +258,6 @@ require_type_annotated_api_methods = True
 
 # Dashboard page is auto-served from www/dashboard.html at /dashboard
 website_route_rules = [
-    {"from_route": "/portal/<path:app_path>", "to_route": "portal"},
-    {"from_route": "/portal", "to_route": "portal"}
+	{"from_route": "/portal/<path:app_path>", "to_route": "portal"},
+	{"from_route": "/portal", "to_route": "portal"},
 ]
-

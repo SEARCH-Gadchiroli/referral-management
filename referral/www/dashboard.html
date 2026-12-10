@@ -3,7 +3,7 @@
 {% block page_content %}
 <div style="padding: 20px; background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%); min-height: 100vh; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;">
     <div style="max-width: 1400px; margin: 0 auto;">
-        
+
         <!-- HEADER -->
         <div style="margin-bottom: 30px;">
             <h1 style="color: #2c3e50; font-size: 32px; margin: 0 0 10px; font-weight: 700;">{{ title or 'Referral Dashboard' }}</h1>
@@ -27,7 +27,7 @@
 
         <!-- TAB 1: TODAY'S SUMMARY -->
         <div id="tab-today" style="display: block;">
-            
+
             <!-- TODAY'S HEADER -->
             <div style="background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); margin-bottom: 20px;">
                 <h2 style="margin: 0 0 15px; color: #2c3e50; font-size: 20px; font-weight: 600;">Today's Summary - {{ today }}</h2>
@@ -128,7 +128,7 @@
 
         <!-- TAB 2: OVERALL STATISTICS -->
         <div id="tab-overall" style="display: none;">
-            
+
             <!-- OVERALL METRICS -->
             <div style="background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); margin-bottom: 20px;">
                 <h2 style="margin: 0 0 15px; color: #2c3e50; font-size: 18px; font-weight: 600;">Overall Metrics</h2>
@@ -413,37 +413,37 @@
         document.getElementById('tab-today').style.display = 'none';
         document.getElementById('tab-overall').style.display = 'none';
         document.getElementById('tab-details').style.display = 'none';
-        
+
         // Reset button styles
         var buttons = document.querySelectorAll('#btn-today, #btn-overall, #btn-details');
         buttons.forEach(function(btn) {
             btn.style.background = 'white';
             btn.style.color = '#2c3e50';
         });
-        
+
         // Show selected tab
         document.getElementById('tab-' + tabName).style.display = 'block';
-        
+
         // Highlight selected button
         document.getElementById('btn-' + tabName).style.background = '#3498db';
         document.getElementById('btn-' + tabName).style.color = 'white';
-        
+
         // Reinitialize charts if showing overall tab
         if (tabName === 'overall') {
             setTimeout(initializeCharts, 100);
         }
     }
-    
+
     function initializeCharts() {
         var statusData = JSON.parse(document.getElementById('dashboard-data').textContent);
         var chartCanvas = document.getElementById('status-chart');
-        
+
         if (chartCanvas && statusData && statusData.length > 0) {
             // Destroy existing chart if it exists
             if (window.statusChart) {
                 window.statusChart.destroy();
             }
-            
+
             var ctx = chartCanvas.getContext('2d');
             window.statusChart = new Chart(ctx, {
                 type: 'doughnut',
@@ -468,7 +468,7 @@
             });
         }
     }
-    
+
     // Initialize charts on page load
     document.addEventListener('DOMContentLoaded', function() {
         initializeCharts();

@@ -27,9 +27,13 @@ frappe.listview_settings["Patient Referral"] = {
 				if (listview.filter_area) {
 					listview.filter_area.clear();
 					if (depts.length === 1) {
-						listview.filter_area.add([["Patient Referral", "referred_by_who", "=", depts[0]]]);
+						listview.filter_area.add([
+							["Patient Referral", "referred_by_who", "=", depts[0]],
+						]);
 					} else {
-						listview.filter_area.add([["Patient Referral", "referred_by_who", "in", depts]]);
+						listview.filter_area.add([
+							["Patient Referral", "referred_by_who", "in", depts],
+						]);
 					}
 
 					// Hide filter area & buttons so user cannot alter or remove the department filter
@@ -42,7 +46,9 @@ frappe.listview_settings["Patient Referral"] = {
 				}
 
 				// Hide filter buttons in page actions
-				listview.page?.wrapper?.find(".filter-button, .filter-selector, .filter-x-button").hide();
+				listview.page?.wrapper
+					?.find(".filter-button, .filter-selector, .filter-x-button")
+					.hide();
 
 				// Show clear indicator of active departments
 				listview.page?.set_indicator(__("Showing: {0}", [depts.join(", ")]), "blue");
@@ -61,7 +67,9 @@ frappe.listview_settings["Patient Referral"] = {
 				if (depts.length) {
 					listview.filter_area?.$filter_list_wrapper?.hide();
 					listview.filter_area?.standard_filters_wrapper?.hide();
-					listview.page?.wrapper?.find(".filter-button, .filter-selector, .filter-x-button").hide();
+					listview.page?.wrapper
+						?.find(".filter-button, .filter-selector, .filter-x-button")
+						.hide();
 					listview.page?.set_indicator(__("Showing: {0}", [depts.join(", ")]), "blue");
 				}
 			},
