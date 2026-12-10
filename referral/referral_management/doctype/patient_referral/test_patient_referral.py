@@ -691,7 +691,7 @@ class IntegrationTestPatientReferral(IntegrationTestCase):
 		gov_ref_num = res_gov.get("reference_number")
 
 		# 3. Create "Other" referral
-		res_other = create_referral(
+		create_referral(
 			contact_phone="9876543210",
 			patient_name_raw="Rajesh Kumar",
 			father_name_raw="Vasudev",
@@ -755,7 +755,7 @@ class IntegrationTestPatientReferral(IntegrationTestCase):
 		)
 
 		# Create a SEARCH referral to test department translation
-		res_search = create_referral(
+		create_referral(
 			contact_phone="9876543210",
 			patient_name_raw="Sachin Tendulkar",
 			father_name_raw="Ramesh",
