@@ -33,6 +33,13 @@ class IntegrationTestPatientReferral(IntegrationTestCase):
 				}
 			).insert(ignore_permissions=True)
 
+		# Village Profile's facility fields default to Yes No Master "2"
+		for code, name in ((1, "Yes"), (2, "No")):
+			if not frappe.db.exists("Yes No Master", str(code)):
+				frappe.get_doc({"doctype": "Yes No Master", "answer_code": code, "answer_name": name}).insert(
+					ignore_permissions=True
+				)
+
 		if not frappe.db.exists("Village Profile", "Murumgaon"):
 			frappe.get_doc(
 				{
@@ -58,8 +65,6 @@ class IntegrationTestPatientReferral(IntegrationTestCase):
 					"is_active": 1,
 				}
 			).insert(ignore_permissions=True)
-
-		frappe.db.commit()
 
 	def test_create_referral_search(self):
 		res = create_referral(
@@ -587,7 +592,6 @@ class IntegrationTestPatientReferral(IntegrationTestCase):
 			}
 		)
 		legacy_ref.insert(ignore_permissions=True, ignore_mandatory=True)
-		frappe.db.commit()
 
 		# Record a supervisor visit on this legacy referral
 		v = record_supervisor_visit(
@@ -1071,7 +1075,6 @@ class IntegrationTestPatientReferral(IntegrationTestCase):
 				ref_doc.visit_count = 0
 				ref_doc.supervisor_visits = []
 				ref_doc.save(ignore_permissions=True)
-				frappe.db.commit()
 
 		# Test resolving health status variation (no space)
 		v_resolve = record_supervisor_visit(
@@ -1092,7 +1095,6 @@ class IntegrationTestPatientReferral(IntegrationTestCase):
 		ref_doc.visit_count = 0
 		ref_doc.supervisor_visits = []
 		ref_doc.save(ignore_permissions=True)
-		frappe.db.commit()
 
 		# 2. Test patient_visited = No, patient_health_status should be ignored/None
 		v_no = record_supervisor_visit(
@@ -1143,7 +1145,6 @@ class IntegrationTestPatientReferral(IntegrationTestCase):
 		ref_doc.visit_count = 0
 		ref_doc.supervisor_visits = []
 		ref_doc.save(ignore_permissions=True)
-		frappe.db.commit()
 
 		# 2. Test Marathi non_visit_reason
 		v2 = record_supervisor_visit(
@@ -1163,7 +1164,6 @@ class IntegrationTestPatientReferral(IntegrationTestCase):
 		ref_doc.visit_count = 0
 		ref_doc.supervisor_visits = []
 		ref_doc.save(ignore_permissions=True)
-		frappe.db.commit()
 
 		# 3. Test Hindi facility_visited ("सरकार"), patient_health_status ("इलाज जारी है (जारी)"), and non_visit_reason ("वित्तीय बाधाएं")
 		v3 = record_supervisor_visit(
@@ -1185,7 +1185,6 @@ class IntegrationTestPatientReferral(IntegrationTestCase):
 		ref_doc.visit_count = 0
 		ref_doc.supervisor_visits = []
 		ref_doc.save(ignore_permissions=True)
-		frappe.db.commit()
 
 		# 4. Test Hindi non_visit_reason
 		v4 = record_supervisor_visit(
@@ -1216,7 +1215,6 @@ class IntegrationTestPatientReferral(IntegrationTestCase):
 					"state": "Maharashtra",
 				}
 			).insert(ignore_permissions=True)
-			frappe.db.commit()
 
 		# पेंढारी should map to Pendhari
 		phc_resolved_1 = resolve_phc("पेंढारी")
@@ -1242,7 +1240,6 @@ class IntegrationTestPatientReferral(IntegrationTestCase):
 
 		# Clean up Pendhari PHC
 		frappe.delete_doc("PHC", "Pendhari", force=True)
-		frappe.db.commit()
 
 	def test_get_pending_followups_by_village(self):
 		from referral.api import create_referral, get_pending_followups
@@ -1399,19 +1396,19 @@ class IntegrationTestPatientReferral(IntegrationTestCase):
 		ctx = frappe._dict()
 
 		# 1. Filter by taluka
-		frappe.form_dict = frappe._dict({"taluka": "Dhanora"})
+		frappe.local.form_dict = frappe._dict({"taluka": "Dhanora"})
 		res_ctx = get_context(ctx)
 		self.assertEqual(res_ctx.get("taluka"), "Dhanora")
 		self.assertIn("Dhanora", res_ctx.get("filter_talukas"))
 
 		# 2. Filter by referred_by_who (ASHA)
-		frappe.form_dict = frappe._dict({"referred_by_who": "ASHA"})
+		frappe.local.form_dict = frappe._dict({"referred_by_who": "ASHA"})
 		res_ctx_2 = get_context(ctx)
 		self.assertEqual(res_ctx_2.get("referred_by_who"), "ASHA")
 		self.assertIn("ASHA", res_ctx_2.get("filter_referred_by_whos"))
 
 		# 3. Filter by referring_doctor (Other)
-		frappe.form_dict = frappe._dict({"referring_doctor": "Other"})
+		frappe.local.form_dict = frappe._dict({"referring_doctor": "Other"})
 		res_ctx_3 = get_context(ctx)
 		self.assertEqual(res_ctx_3.get("referring_doctor"), "Other")
 		self.assertIn("Other", res_ctx_3.get("filter_referring_doctors"))
@@ -1430,7 +1427,6 @@ class IntegrationTestPatientReferral(IntegrationTestCase):
 					"state": "Maharashtra",
 				}
 			).insert(ignore_permissions=True)
-			frappe.db.commit()
 
 		# Confirm Markanda does not exist in Village Profile
 		if frappe.db.exists("Village Profile", "Markanda"):
@@ -1463,7 +1459,6 @@ class IntegrationTestPatientReferral(IntegrationTestCase):
 
 		# Clean up created docs to avoid test pollution
 		frappe.delete_doc("Taluka", "Chamorshi", force=True)
-		frappe.db.commit()
 
 	def test_village_search_and_resolve(self):
 		from referral.api import resolve_village_selection, search_and_resolve_village
@@ -1588,14 +1583,14 @@ class IntegrationTestPatientReferral(IntegrationTestCase):
 
 		original_request = frappe.request
 		try:
-			frappe.request = MockRequest()
+			frappe.local.request = MockRequest()
 			res = search_and_resolve_village()
 			self.assertTrue(res.get("success"))
 			self.assertTrue(res.get("resolved"))
 			self.assertEqual(res.get("village_name"), "Murumgaon")
 			self.assertIn("गाव निश्चित केले", res.get("formatted_text"))
 		finally:
-			frappe.request = original_request
+			frappe.local.request = original_request
 
 	def test_create_referral_mh_clinics(self):
 		# Test Village MH Clinic (English)
