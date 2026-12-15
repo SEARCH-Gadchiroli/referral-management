@@ -1,432 +1,432 @@
 {
- "actions": [],
- "allow_rename": 1,
- "autoname": "field:reference_number",
- "creation": "2026-02-18 09:00:00",
- "doctype": "DocType",
- "engine": "InnoDB",
- "field_order": [
-  "reference_number",
-  "referral_date",
-  "referral_recorded_date",
-  "status",
-  "referrer_section",
-  "referrer",
-  "referrer_name",
-  "referrer_phone",
-  "referrer_department",
-  "referrer_latitude",
-  "referrer_longitude",
-  "referred_by_who",
-  "mmu_source",
-  "mmu_patient_record",
-  "patient_section",
-  "patient_name",
-  "patient_father_name",
-  "patient_gender",
-  "patient_age",
-  "patient_village",
-  "patient_taluka",
-  "service_facility_type",
-  "opd_category",
-  "other_facility_name",
-  "patient_phone",
-  "phc",
-  "census_section",
-  "census_match",
-  "census_member_id",
-  "matched_member_name",
-  "matched_member_age",
-  "match_confidence",
-  "match_status",
-  "tribal_classification",
-  "opd_section",
-  "opd_departments",
-  "specialist_opd_date",
-  "referred_doctor",
-  "reason_of_referral",
-  "additional_notes",
-  "visit_section",
-  "hospital_registration_number",
-  "visit_date",
-  "follow_up_section",
-  "supervisor_visits",
-  "mhd_followups",
-  "visit_count",
-  "facility_visited",
-  "raw_data_section",
-  "raw_patient_data"
- ],
- "fields": [
-  {
-   "fieldname": "reference_number",
-   "fieldtype": "Data",
-   "in_list_view": 1,
-   "label": "Reference Number",
-   "read_only": 1,
-   "reqd": 1,
-   "unique": 1
-  },
-  {
-   "default": "Today",
-   "fieldname": "referral_date",
-   "fieldtype": "Date",
-   "in_list_view": 1,
-   "label": "Referral Date",
-   "reqd": 1
-  },
-  {
-   "default": "Today",
-   "fieldname": "referral_recorded_date",
-   "fieldtype": "Date",
-   "in_list_view": 1,
-   "label": "Referral Recorded Date",
-   "read_only": 1
-  },
-  {
-   "default": "Pending",
-   "fieldname": "status",
-   "fieldtype": "Select",
-   "in_list_view": 1,
-   "label": "Status",
-   "options": "Pending\nFollow-up In Progress\nVisited\nClosed - Not Visited\nNo-Show\nCancelled",
-   "reqd": 1
-  },
-  {
-   "fieldname": "referrer_section",
-   "fieldtype": "Section Break",
-   "label": "Referrer Info"
-  },
-  {
-   "fieldname": "referrer",
-   "fieldtype": "Link",
-   "label": "Referrer",
-   "options": "Referrer",
-   "reqd": 1
-  },
-  {
-   "fetch_from": "referrer.full_name",
-   "fieldname": "referrer_name",
-   "fieldtype": "Data",
-   "in_list_view": 1,
-   "label": "Referrer Name",
-   "read_only": 1
-  },
-  {
-   "fieldname": "referrer_phone",
-   "fieldtype": "Data",
-   "label": "Referrer Phone",
-   "reqd": 1
-  },
-  {
-   "fetch_from": "referrer.department",
-   "fieldname": "referrer_department",
-   "fieldtype": "Data",
-   "label": "Referrer Department",
-   "read_only": 1
-  },
-  {
-   "fieldname": "referrer_latitude",
-   "fieldtype": "Data",
-   "label": "Referrer Latitude"
-  },
-  {
-   "fieldname": "referrer_longitude",
-   "fieldtype": "Data",
-   "label": "Referrer Longitude"
-  },
-  {
-   "fieldname": "referred_by_who",
-   "fieldtype": "Select",
-   "label": "Referred By Who",
-   "options": "\nMMU Doctor\nMHD counsellor\nMuktipath Karyakarta\nASHA\nArogyadoot\nCHW\nSupervisor\nVision Technician\nMPU Physiotherapist"
-  },
-  {
-   "fieldname": "mmu_source",
-   "fieldtype": "Select",
-   "label": "MMU Source",
-   "options": "\nMMU 1\nMMU 2",
-   "depends_on": "eval:doc.referred_by_who=='MMU Doctor'"
-  },
-  {
-   "fieldname": "mmu_patient_record",
-   "fieldtype": "Link",
-   "label": "MMU Patient Record",
-   "options": "MMU Patient Record"
-  },
-  {
-   "fieldname": "patient_section",
-   "fieldtype": "Section Break",
-   "label": "Patient Info"
-  },
-  {
-   "fieldname": "patient_name",
-   "fieldtype": "Data",
-   "in_list_view": 1,
-   "label": "Patient Name",
-   "reqd": 1
-  },
-  {
-   "fieldname": "patient_father_name",
-   "fieldtype": "Data",
-   "label": "Father's Name",
-   "reqd": 1
-  },
-  {
-   "fieldname": "patient_gender",
-   "fieldtype": "Select",
-   "label": "Gender",
-   "options": "Male\nFemale\nOther",
-   "reqd": 1
-  },
-  {
-   "fieldname": "patient_age",
-   "fieldtype": "Float",
-   "label": "Age",
-   "precision": "1",
-   "reqd": 1
-  },
-  {
-   "fieldname": "patient_village",
-   "fieldtype": "Link",
-   "label": "Patient Village",
-   "options": "Village Profile"
-  },
-  {
-   "fieldname": "patient_taluka",
-   "fieldtype": "Link",
-   "in_list_view": 1,
-   "label": "Patient Taluka",
-   "options": "Taluka",
-   "reqd": 1
-  },
-  {
-   "description": "Where the patient is being referred: SEARCH hospital, Government facility, or Other",
-   "fieldname": "service_facility_type",
-   "fieldtype": "Select",
-   "label": "Service Facility Type",
-   "options": "\nSEARCH\nGovernment Hospital\nVillage MH Clinic\nTaluka MH Clinic\nOther",
-   "reqd": 1
-  },
-  {
-   "depends_on": "eval:doc.service_facility_type==\"SEARCH\"",
-   "description": "Tier-1 OPD category. Only applicable for SEARCH referrals.",
-   "fieldname": "opd_category",
-   "fieldtype": "Select",
-   "label": "OPD Category",
-   "options": "\nRegular OPD\nSpecialist OPD\nCataract Surgery"
-  },
-  {
-   "depends_on": "eval:doc.service_facility_type==\"Other\"",
-   "description": "Free-text name of non-SEARCH, non-Government facility. Max 200 chars.",
-   "fieldname": "other_facility_name",
-   "fieldtype": "Data",
-   "label": "Other Facility Name"
-  },
-  {
-   "fieldname": "patient_phone",
-   "fieldtype": "Data",
-   "label": "Patient Phone"
-  },
-  {
-   "fieldname": "phc",
-   "fieldtype": "Link",
-   "label": "PHC",
-   "options": "PHC"
-  },
-  {
-   "fieldname": "census_section",
-   "fieldtype": "Section Break",
-   "label": "Census Matching"
-  },
-  {
-   "fieldname": "census_match",
-   "fieldtype": "Link",
-   "label": "Matched Census Household",
-   "options": "Census Household"
-  },
-  {
-   "fieldname": "census_member_id",
-   "fieldtype": "Data",
-   "label": "Census Member ID",
-   "read_only": 1
-  },
-  {
-   "fieldname": "matched_member_name",
-   "fieldtype": "Data",
-   "label": "Matched Member Name",
-   "read_only": 1
-  },
-  {
-   "fieldname": "matched_member_age",
-   "fieldtype": "Int",
-   "label": "Matched Member Age",
-   "read_only": 1
-  },
-  {
-   "fieldname": "match_confidence",
-   "fieldtype": "Float",
-   "label": "Match Confidence (%)"
-  },
-  {
-   "default": "Unmatched",
-   "fieldname": "match_status",
-   "fieldtype": "Select",
-   "label": "Match Status",
-   "options": "Unmatched\nAuto-Matched\nMultiple Matches\nManually Verified"
-  },
-  {
-   "fieldname": "tribal_classification",
-   "fieldtype": "Select",
-   "label": "Tribal Classification",
-   "options": "\nTribal\nNon-Tribal"
-  },
-  {
-   "fieldname": "opd_section",
-   "fieldtype": "Section Break",
-   "label": "OPD Department"
-  },
-  {
-   "fieldname": "opd_departments",
-   "fieldtype": "Select",
-   "label": "OPD Department",
-   "options": "\nMedicine\nGynaecology\nOrthopedics\nSpine\nSurgery\nDental\nMental Health Clinic\nRheumatology OPD\nCardiology\nDermatology\nDiabetology\nENT\nGastrology\nHead & Neck\nNeurology + Epilepsy\nOncology\nPulmonology\nSickle Cell\nCataract Surgery\nOphthalmology\nPlastic Surgery\nUrology\nPain Management OPD\nPhysiotherapy\nOthers\nOther",
-   "reqd": 0
-  },
-  {
-   "depends_on": "eval:doc.opd_category=='Specialist OPD'",
-   "fieldname": "specialist_opd_date",
-   "fieldtype": "Date",
-   "label": "Specialist OPD Date"
-  },
-  {
-   "fieldname": "referred_doctor",
-   "fieldtype": "Select",
-   "in_list_view": 1,
-   "label": "Referred Doctor",
-   "options": "\nDr Kunal Vidhale\nDr Adhya Dubey\nDr Sanjeev Kumar\nDr Ashwini Shinde\nDr Sayali Shinde\nDr Mrunali Chaudhari\nDr Shrirang Pathak\nDr Pritam Dorlikar\nDr Rohini Wankhede\nDr Aditya Agrawal\nDr Ganesh Kudmethe\nDr Parmanand Nikas\nDr Datta Bhalavi\nOther"
-  },
-  {
-   "fieldname": "reason_of_referral",
-   "fieldtype": "Small Text",
-   "label": "Reason of Referral"
-  },
-  {
-   "fieldname": "additional_notes",
-   "fieldtype": "Text Editor",
-   "label": "Additional Notes"
-  },
-  {
-   "fieldname": "visit_section",
-   "fieldtype": "Section Break",
-   "label": "Hospital Visit"
-  },
-  {
-   "fieldname": "hospital_registration_number",
-   "fieldtype": "Data",
-   "label": "Hospital Registration No."
-  },
-  {
-   "fieldname": "visit_date",
-   "fieldtype": "Date",
-   "label": "Visit Date"
-  },
-  {
-   "fieldname": "follow_up_section",
-   "fieldtype": "Section Break",
-   "label": "Follow-up Tracking"
-  },
-  {
-   "fieldname": "supervisor_visits",
-   "fieldtype": "Table",
-   "label": "Supervisor Visits",
-   "options": "Supervisor Visit",
-   "description": "Child table storing up to 3 supervisor follow-up visit records."
-  },
-  {
-   "fieldname": "mhd_followups",
-   "fieldtype": "Table",
-   "label": "MHD Followups",
-   "options": "MHD Followup",
-   "description": "Child table storing MHD counsellor follow-up visits (30/90 day addiction-management follow-ups)."
-  },
-  {
-   "default": "0",
-   "fieldname": "visit_count",
-   "fieldtype": "Int",
-   "label": "Visit Count",
-   "read_only": 1,
-   "description": "Number of supervisor visits recorded (0-3). Auto-incremented by record_supervisor_visit() API."
-  },
-  {
-   "fieldname": "facility_visited",
-   "fieldtype": "Select",
-   "label": "Facility Actually Visited",
-   "options": "\nSEARCH\nGovernment Hospital\nOther",
-   "description": "Which hospital the patient actually visited (recorded by supervisor). Populated when patient_visited = Yes."
-  },
-  {
-   "fieldname": "raw_data_section",
-   "fieldtype": "Section Break",
-   "label": "Raw Data"
-  },
-  {
-   "fieldname": "raw_patient_data",
-   "fieldtype": "Link",
-   "label": "Raw Patient Referral Data",
-   "options": "Raw Patient Referral Data"
-  }
- ],
- "index_web_pages_for_search": 1,
- "links": [],
- "modified": "2026-12-05 15:45:00.000000",
- "modified_by": "Administrator",
- "module": "Referral Management",
- "name": "Patient Referral",
- "naming_rule": "By fieldname",
- "owner": "Administrator",
- "permissions": [
-  {
-   "create": 1,
-   "delete": 1,
-   "email": 1,
-   "export": 1,
-   "print": 1,
-   "read": 1,
-   "report": 1,
-   "role": "System Manager",
-   "share": 1,
-   "write": 1
-  },
-  {
-   "create": 1,
-   "delete": 0,
-   "email": 1,
-   "export": 0,
-   "print": 1,
-   "read": 1,
-   "report": 1,
-   "role": "Referral User",
-   "share": 0,
-   "write": 1
-  },
-  {
-   "create": 1,
-   "delete": 1,
-   "email": 1,
-   "export": 1,
-   "print": 1,
-   "read": 1,
-   "report": 1,
-   "role": "Referral Admin User",
-   "share": 1,
-   "write": 1
-  }
- ],
- "row_format": "Dynamic",
- "sort_field": "creation",
- "sort_order": "DESC",
- "states": [],
- "track_changes": 1,
- "track_seen": 1
+    "actions": [],
+    "allow_rename": 1,
+    "autoname": "field:reference_number",
+    "creation": "2026-02-18 09:00:00",
+    "doctype": "DocType",
+    "engine": "InnoDB",
+    "field_order": [
+        "reference_number",
+        "referral_date",
+        "referral_recorded_date",
+        "status",
+        "referrer_section",
+        "referrer",
+        "referrer_name",
+        "referrer_phone",
+        "referrer_department",
+        "referrer_latitude",
+        "referrer_longitude",
+        "referred_by_who",
+        "mmu_source",
+        "mmu_patient_record",
+        "patient_section",
+        "patient_name",
+        "patient_father_name",
+        "patient_gender",
+        "patient_age",
+        "patient_village",
+        "patient_taluka",
+        "service_facility_type",
+        "opd_category",
+        "other_facility_name",
+        "patient_phone",
+        "phc",
+        "census_section",
+        "census_match",
+        "census_member_id",
+        "matched_member_name",
+        "matched_member_age",
+        "match_confidence",
+        "match_status",
+        "tribal_classification",
+        "opd_section",
+        "opd_departments",
+        "specialist_opd_date",
+        "referred_doctor",
+        "reason_of_referral",
+        "additional_notes",
+        "visit_section",
+        "hospital_registration_number",
+        "visit_date",
+        "follow_up_section",
+        "supervisor_visits",
+        "mhd_followups",
+        "visit_count",
+        "facility_visited",
+        "raw_data_section",
+        "raw_patient_data"
+    ],
+    "fields": [
+        {
+            "fieldname": "reference_number",
+            "fieldtype": "Data",
+            "in_list_view": 1,
+            "label": "Reference Number",
+            "read_only": 1,
+            "reqd": 1,
+            "unique": 1
+        },
+        {
+            "default": "Today",
+            "fieldname": "referral_date",
+            "fieldtype": "Date",
+            "in_list_view": 1,
+            "label": "Referral Date",
+            "reqd": 1
+        },
+        {
+            "default": "Today",
+            "fieldname": "referral_recorded_date",
+            "fieldtype": "Date",
+            "in_list_view": 1,
+            "label": "Referral Recorded Date",
+            "read_only": 1
+        },
+        {
+            "default": "Pending",
+            "fieldname": "status",
+            "fieldtype": "Select",
+            "in_list_view": 1,
+            "label": "Status",
+            "options": "Pending\nFollow-up In Progress\nVisited\nClosed - Not Visited\nNo-Show\nCancelled",
+            "reqd": 1
+        },
+        {
+            "fieldname": "referrer_section",
+            "fieldtype": "Section Break",
+            "label": "Referrer Info"
+        },
+        {
+            "fieldname": "referrer",
+            "fieldtype": "Link",
+            "label": "Referrer",
+            "options": "Referrer",
+            "reqd": 1
+        },
+        {
+            "fetch_from": "referrer.full_name",
+            "fieldname": "referrer_name",
+            "fieldtype": "Data",
+            "in_list_view": 1,
+            "label": "Referrer Name",
+            "read_only": 1
+        },
+        {
+            "fieldname": "referrer_phone",
+            "fieldtype": "Data",
+            "label": "Referrer Phone",
+            "reqd": 1
+        },
+        {
+            "fetch_from": "referrer.department",
+            "fieldname": "referrer_department",
+            "fieldtype": "Data",
+            "label": "Referrer Department",
+            "read_only": 1
+        },
+        {
+            "fieldname": "referrer_latitude",
+            "fieldtype": "Data",
+            "label": "Referrer Latitude"
+        },
+        {
+            "fieldname": "referrer_longitude",
+            "fieldtype": "Data",
+            "label": "Referrer Longitude"
+        },
+        {
+            "fieldname": "referred_by_who",
+            "fieldtype": "Select",
+            "label": "Referred By Who",
+            "options": "\nMMU Doctor\nMHD counsellor\nMuktipath Karyakarta\nASHA\nArogyadoot\nCHW\nSupervisor\nVision Technician\nMPU Physiotherapist"
+        },
+        {
+            "fieldname": "mmu_source",
+            "fieldtype": "Select",
+            "label": "MMU Source",
+            "options": "\nMMU 1\nMMU 2",
+            "depends_on": "eval:doc.referred_by_who=='MMU Doctor'"
+        },
+        {
+            "fieldname": "mmu_patient_record",
+            "fieldtype": "Link",
+            "label": "MMU Patient Record",
+            "options": "MMU Patient Record"
+        },
+        {
+            "fieldname": "patient_section",
+            "fieldtype": "Section Break",
+            "label": "Patient Info"
+        },
+        {
+            "fieldname": "patient_name",
+            "fieldtype": "Data",
+            "in_list_view": 1,
+            "label": "Patient Name",
+            "reqd": 1
+        },
+        {
+            "fieldname": "patient_father_name",
+            "fieldtype": "Data",
+            "label": "Father's Name",
+            "reqd": 1
+        },
+        {
+            "fieldname": "patient_gender",
+            "fieldtype": "Select",
+            "label": "Gender",
+            "options": "Male\nFemale\nOther",
+            "reqd": 1
+        },
+        {
+            "fieldname": "patient_age",
+            "fieldtype": "Float",
+            "label": "Age",
+            "precision": "1",
+            "reqd": 1
+        },
+        {
+            "fieldname": "patient_village",
+            "fieldtype": "Link",
+            "label": "Patient Village",
+            "options": "Village Profile"
+        },
+        {
+            "fieldname": "patient_taluka",
+            "fieldtype": "Link",
+            "in_list_view": 1,
+            "label": "Patient Taluka",
+            "options": "Taluka",
+            "reqd": 1
+        },
+        {
+            "description": "Where the patient is being referred: SEARCH hospital, Government facility, or Other",
+            "fieldname": "service_facility_type",
+            "fieldtype": "Select",
+            "label": "Service Facility Type",
+            "options": "\nSEARCH\nGovernment Hospital\nVillage MH Clinic\nTaluka MH Clinic\nOther",
+            "reqd": 1
+        },
+        {
+            "depends_on": "eval:doc.service_facility_type==\"SEARCH\"",
+            "description": "Tier-1 OPD category. Only applicable for SEARCH referrals.",
+            "fieldname": "opd_category",
+            "fieldtype": "Select",
+            "label": "OPD Category",
+            "options": "\nRegular OPD\nSpecialist OPD\nCataract Surgery"
+        },
+        {
+            "depends_on": "eval:doc.service_facility_type==\"Other\"",
+            "description": "Free-text name of non-SEARCH, non-Government facility. Max 200 chars.",
+            "fieldname": "other_facility_name",
+            "fieldtype": "Data",
+            "label": "Other Facility Name"
+        },
+        {
+            "fieldname": "patient_phone",
+            "fieldtype": "Data",
+            "label": "Patient Phone"
+        },
+        {
+            "fieldname": "phc",
+            "fieldtype": "Link",
+            "label": "PHC",
+            "options": "PHC"
+        },
+        {
+            "fieldname": "census_section",
+            "fieldtype": "Section Break",
+            "label": "Census Matching"
+        },
+        {
+            "fieldname": "census_match",
+            "fieldtype": "Link",
+            "label": "Matched Census Household",
+            "options": "Census Household"
+        },
+        {
+            "fieldname": "census_member_id",
+            "fieldtype": "Data",
+            "label": "Census Member ID",
+            "read_only": 1
+        },
+        {
+            "fieldname": "matched_member_name",
+            "fieldtype": "Data",
+            "label": "Matched Member Name",
+            "read_only": 1
+        },
+        {
+            "fieldname": "matched_member_age",
+            "fieldtype": "Int",
+            "label": "Matched Member Age",
+            "read_only": 1
+        },
+        {
+            "fieldname": "match_confidence",
+            "fieldtype": "Float",
+            "label": "Match Confidence (%)"
+        },
+        {
+            "default": "Unmatched",
+            "fieldname": "match_status",
+            "fieldtype": "Select",
+            "label": "Match Status",
+            "options": "Unmatched\nAuto-Matched\nMultiple Matches\nManually Verified"
+        },
+        {
+            "fieldname": "tribal_classification",
+            "fieldtype": "Select",
+            "label": "Tribal Classification",
+            "options": "\nTribal\nNon-Tribal"
+        },
+        {
+            "fieldname": "opd_section",
+            "fieldtype": "Section Break",
+            "label": "OPD Department"
+        },
+        {
+            "fieldname": "opd_departments",
+            "fieldtype": "Select",
+            "label": "OPD Department",
+            "options": "\nMedicine\nGynaecology\nOrthopedics\nSpine\nSurgery\nDental\nMental Health Clinic\nRheumatology OPD\nCardiology\nDermatology\nDiabetology\nENT\nGastrology\nHead & Neck\nNeurology + Epilepsy\nOncology\nPulmonology\nSickle Cell\nCataract Surgery\nOphthalmology\nPlastic Surgery\nUrology\nPain Management OPD\nPhysiotherapy\nOthers\nOther",
+            "reqd": 0
+        },
+        {
+            "depends_on": "eval:doc.opd_category=='Specialist OPD'",
+            "fieldname": "specialist_opd_date",
+            "fieldtype": "Date",
+            "label": "Specialist OPD Date"
+        },
+        {
+            "fieldname": "referred_doctor",
+            "fieldtype": "Select",
+            "in_list_view": 1,
+            "label": "Referred Doctor",
+            "options": "\nDr Kunal Vidhale\nDr Adhya Dubey\nDr Sanjeev Kumar\nDr Ashwini Shinde\nDr Sayali Shinde\nDr Mrunali Chaudhari\nDr Shrirang Pathak\nDr Pritam Dorlikar\nDr Rohini Wankhede\nDr Aditya Agrawal\nDr Ganesh Kudmethe\nDr Parmanand Nikas\nDr Datta Bhalavi\nOther"
+        },
+        {
+            "fieldname": "reason_of_referral",
+            "fieldtype": "Small Text",
+            "label": "Reason of Referral"
+        },
+        {
+            "fieldname": "additional_notes",
+            "fieldtype": "Text Editor",
+            "label": "Additional Notes"
+        },
+        {
+            "fieldname": "visit_section",
+            "fieldtype": "Section Break",
+            "label": "Hospital Visit"
+        },
+        {
+            "fieldname": "hospital_registration_number",
+            "fieldtype": "Data",
+            "label": "Hospital Registration No."
+        },
+        {
+            "fieldname": "visit_date",
+            "fieldtype": "Date",
+            "label": "Visit Date"
+        },
+        {
+            "fieldname": "follow_up_section",
+            "fieldtype": "Section Break",
+            "label": "Follow-up Tracking"
+        },
+        {
+            "fieldname": "supervisor_visits",
+            "fieldtype": "Table",
+            "label": "Supervisor Visits",
+            "options": "Supervisor Visit",
+            "description": "Child table storing up to 3 supervisor follow-up visit records."
+        },
+        {
+            "fieldname": "mhd_followups",
+            "fieldtype": "Table",
+            "label": "MHD Followups",
+            "options": "MHD Followup",
+            "description": "Child table storing MHD counsellor follow-up visits (30/90 day addiction-management follow-ups)."
+        },
+        {
+            "default": "0",
+            "fieldname": "visit_count",
+            "fieldtype": "Int",
+            "label": "Visit Count",
+            "read_only": 1,
+            "description": "Number of supervisor visits recorded (0-3). Auto-incremented by record_supervisor_visit() API."
+        },
+        {
+            "fieldname": "facility_visited",
+            "fieldtype": "Select",
+            "label": "Facility Actually Visited",
+            "options": "\nSEARCH\nGovernment Hospital\nOther",
+            "description": "Which hospital the patient actually visited (recorded by supervisor). Populated when patient_visited = Yes."
+        },
+        {
+            "fieldname": "raw_data_section",
+            "fieldtype": "Section Break",
+            "label": "Raw Data"
+        },
+        {
+            "fieldname": "raw_patient_data",
+            "fieldtype": "Link",
+            "label": "Raw Patient Referral Data",
+            "options": "Raw Patient Referral Data"
+        }
+    ],
+    "index_web_pages_for_search": 1,
+    "links": [],
+    "modified": "2026-12-15 09:07:00.000000",
+    "modified_by": "Administrator",
+    "module": "Referral Management",
+    "name": "Patient Referral",
+    "naming_rule": "By fieldname",
+    "owner": "Administrator",
+    "permissions": [
+        {
+            "create": 1,
+            "delete": 1,
+            "email": 1,
+            "export": 1,
+            "print": 1,
+            "read": 1,
+            "report": 1,
+            "role": "System Manager",
+            "share": 1,
+            "write": 1
+        },
+        {
+            "create": 1,
+            "delete": 0,
+            "email": 1,
+            "export": 0,
+            "print": 1,
+            "read": 1,
+            "report": 1,
+            "role": "Referral User",
+            "share": 0,
+            "write": 1
+        },
+        {
+            "create": 1,
+            "delete": 1,
+            "email": 1,
+            "export": 1,
+            "print": 1,
+            "read": 1,
+            "report": 1,
+            "role": "Referral Admin User",
+            "share": 1,
+            "write": 1
+        }
+    ],
+    "row_format": "Dynamic",
+    "sort_field": "creation",
+    "sort_order": "DESC",
+    "states": [],
+    "track_changes": 1,
+    "track_seen": 1
 }
