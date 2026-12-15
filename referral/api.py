@@ -4964,7 +4964,7 @@ def _get_filtered_referrals(form_dict):
 			patient_name, patient_father_name, patient_gender, patient_age,
 			patient_village, patient_taluka, service_facility_type, opd_category,
 			other_facility_name, patient_phone, phc, opd_departments, specialist_opd_date, referred_doctor,
-			referred_by_who, reason_of_referral, additional_notes, hospital_registration_number, visit_date,
+			referred_by_who, mmu_source, reason_of_referral, additional_notes, hospital_registration_number, visit_date,
 			facility_visited, tribal_classification, census_match, census_member_id,
 			matched_member_name, match_status, creation
 		FROM `tabPatient Referral`
@@ -5026,6 +5026,7 @@ def export_referrals_excel():
 			"Recorded Date",
 			"Status",
 			"Point of Referral",
+			"MMU Source",
 			"Referrer Name",
 			"Referrer Phone",
 			"Referrer Dept",
@@ -5068,6 +5069,7 @@ def export_referrals_excel():
 				format_date(ref.get("referral_recorded_date")) if ref.get("referral_recorded_date") else "",
 				ref.get("status") or "",
 				ref.get("referred_by_who") or "",
+				ref.get("mmu_source") or "",
 				ref.get("referrer_name") or "",
 				ref.get("referrer_phone") or "",
 				ref.get("referrer_department") or "",
