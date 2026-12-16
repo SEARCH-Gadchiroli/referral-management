@@ -310,78 +310,79 @@ GENDER_TRANSLATIONS = {
 }
 
 OPD_TRANSLATIONS = {
-	"mr": {
-		"Medicine": "औषधशास्त्र",
-		"Gynaecology": "स्त्रीरोग व प्रसूती",
-		"Orthopedics": "अस्थिरोग",
-		"Spine": "मणकारोग",
-		"Surgery": "शस्त्रक्रिया",
-		"Dental": "दंतचिकित्सा",
-		"Mental Health Clinic": "मानसिक आरोग्य क्लिनिक",
-		"Psychiatry": "मानसोपचार",
-		"Rheumatology OPD": "संधिवात",
-		"Rheumatology": "संधिवात",
-		"Cardiology": "हृदयरोग",
-		"Dermatology": "त्वचारोग",
-		"Diabetology": "मधुमेह",
-		"ENT": "कान, नाक, घसा",
-		"Gastrology": "पोट व जठररोग",
-		"Head & Neck": "डोके आणि मान",
-		"Neurology + Epilepsy": "मेंदू व मज्जातंतू / अपस्मार",
-		"Neurology": "मेंदू व मज्जातंतू",
-		"Epilepsy": "अपस्मार",
-		"Oncology": "कर्करोग",
-		"Pulmonology": "फुफ्फुस व श्वसनरोग",
-		"Sickle Cell": "सिकलसेल",
-		"Cataract Surgery": "मोतीबिंदू शस्त्रक्रिया",
-		"Ophthalmology": "नेत्ररोग",
-		"Plastic Surgery": "प्लास्टिक सर्जरी",
-		"Urology": "मूत्ररोग",
-		"Pain Management OPD": "वेदना व्यवस्थापन",
-		"Pain Management": "वेदना व्यवस्थापन",
-		"Physiotherapy": "भौतिकोपचार",
-		"Regular OPD": "नियमित ओपीडी",
-		"Specialist OPD": "तज्ञ ओपीडी",
-		"Surgical OPD": "शस्त्रक्रिया ओपीडी",
-		"Others": "इतर",
-		"Other": "इतर",
-	},
-	"hi": {
-		"Medicine": "औषधशास्त्र",
-		"Gynaecology": "स्त्री रोग व प्रसूति",
-		"Orthopedics": "हड्डी रोग",
-		"Spine": "रीढ़ की हड्डी",
-		"Surgery": "शल्य चिकित्सा",
-		"Dental": "दंत चिकित्सा",
-		"Mental Health Clinic": "मानसिक स्वास्थ्य क्लिनिक",
-		"Psychiatry": "मानसिक स्वास्थ्य",
-		"Rheumatology OPD": "संधिवात",
-		"Rheumatology": "संधिवात",
-		"Cardiology": "हृदय रोग",
-		"Dermatology": "त्वचा रोग",
-		"Diabetology": "मधुमेह",
-		"ENT": "कान, नाक, गला",
-		"Gastrology": "पेट व जठर रोग",
-		"Head & Neck": "सिर और गर्दन",
-		"Neurology + Epilepsy": "तंत्रिका विज्ञान / मिर्गी",
-		"Neurology": "तंत्रिका विज्ञान",
-		"Epilepsy": "मिर्गी",
-		"Oncology": "कैंसर",
-		"Pulmonology": "फेफड़े व श्वसन रोग",
-		"Sickle Cell": "सिकल सेल",
-		"Cataract Surgery": "मोतियाबिंद सर्जरी",
-		"Ophthalmology": "नेत्र रोग",
-		"Plastic Surgery": "प्लास्टिक सर्जरी",
-		"Urology": "मूत्र रोग",
-		"Pain Management OPD": "दर्द प्रबंधन",
-		"Pain Management": "दर्द प्रबंधन",
-		"Physiotherapy": "फिजियोथेरेपी",
-		"Regular OPD": "नियमित ओपीडी",
-		"Specialist OPD": "विशेषज्ञ ओपीडी",
-		"Surgical OPD": "सर्जिकल ओपीडी",
-		"Others": "अन्य",
-		"Other": "अन्य",
-	},
+    "mr": {
+        "Medicine": "औषधशास्त्र",
+        "Gynaecology": "स्त्रीरोग व प्रसूती",
+        "Orthopedics": "अस्थिरोग",
+        "Spine": "मणकारोग",
+        "Surgery": "शस्त्रक्रिया",
+        "Dental": "दंतचिकित्सा",
+        "Mental Health Clinic": "मानसिक आरोग्य क्लिनिक",
+        "Psychiatry": "मानसोपचार",
+        "Rheumatology OPD": "संधिवात",
+        "Rheumatology": "संधिवात",
+        "Cardiology": "हृदयरोग",
+        "Dermatology": "त्वचारोग",
+        "Diabetology": "मधुमेह",
+        "ENT": "कान, नाक, घसा",
+        "Gastrology": "पोट व जठररोग",
+        "Head & Neck": "डोके आणि मान",
+        "Neurology + Epilepsy": "मेंदू व मज्जातंतू / अपस्मार",
+        "Neurology": "मेंदू व मज्जातंतू",
+        "Epilepsy": "अपस्मार",
+        "Oncology": "कर्करोग",
+        "Pulmonology": "फुफ्फुस व श्वसनरोग",
+        "Sickle Cell": "सिकलसेल",
+        "Cataract Surgery": "मोतीबिंदू शस्त्रक्रिया",
+        "Ophthalmology": "नेत्ररोग",
+        "Plastic Surgery": "प्लास्टिक सर्जरी",
+        "Urology": "मूत्ररोग",
+        "Pain Management OPD": "वेदना व्यवस्थापन",
+        "Pain Management": "वेदना व्यवस्थापन",
+        "Physiotherapy": "फिजिओथेरपी",
+        "Physiotherapy":"भौतिकोपचार",
+        "Regular OPD": "नियमित ओपीडी",
+        "Specialist OPD": "तज्ञ ओपीडी",
+        "Surgical OPD": "शस्त्रक्रिया ओपीडी",
+        "Others": "इतर",
+        "Other": "इतर"
+    },
+    "hi": {
+        "Medicine": "औषधशास्त्र",
+        "Gynaecology": "स्त्री रोग व प्रसूति",
+        "Orthopedics": "हड्डी रोग",
+        "Spine": "रीढ़ की हड्डी",
+        "Surgery": "शल्य चिकित्सा",
+        "Dental": "दंत चिकित्सा",
+        "Mental Health Clinic": "मानसिक स्वास्थ्य क्लिनिक",
+        "Psychiatry": "मानसिक स्वास्थ्य",
+        "Rheumatology OPD": "संधिवात",
+        "Rheumatology": "संधिवात",
+        "Cardiology": "हृदय रोग",
+        "Dermatology": "त्वचा रोग",
+        "Diabetology": "मधुमेह",
+        "ENT": "कान, नाक, गला",
+        "Gastrology": "पेट व जठर रोग",
+        "Head & Neck": "सिर और गर्दन",
+        "Neurology + Epilepsy": "तंत्रिका विज्ञान / मिर्गी",
+        "Neurology": "तंत्रिका विज्ञान",
+        "Epilepsy": "मिर्गी",
+        "Oncology": "कैंसर",
+        "Pulmonology": "फेफड़े व श्वसन रोग",
+        "Sickle Cell": "सिकल सेल",
+        "Cataract Surgery": "मोतियाबिंद सर्जरी",
+        "Ophthalmology": "नेत्र रोग",
+        "Plastic Surgery": "प्लास्टिक सर्जरी",
+        "Urology": "मूत्र रोग",
+        "Pain Management OPD": "दर्द प्रबंधन",
+        "Pain Management": "दर्द प्रबंधन",
+        "Physiotherapy": "फिजियोथेरेपी",
+        "Regular OPD": "नियमित ओपीडी",
+        "Specialist OPD": "विशेषज्ञ ओपीडी",
+        "Surgical OPD": "सर्जिकल ओपीडी",
+        "Others": "अन्य",
+        "Other": "अन्य"
+    }
 }
 
 FACILITY_TRANSLATIONS = {
@@ -1499,7 +1500,6 @@ def parse_date(date_str):
 	# Handle "today" / "aaj" / "आज" sent literally by Glific
 	if cleaned.lower().strip() in ("today", "aaj", "आज"):
 		from frappe.utils import today as frappe_today
-
 		return getdate(frappe_today())
 
 	# DD/MM/YYYY or DD/MM/YY format from Glific
@@ -1530,21 +1530,19 @@ def parse_date(date_str):
 
 
 def parse_specialist_opd_date(date_str, lang: str = "mr"):
-	"""Parse Specialist OPD date from Glific (DD/MM/YYYY, DD-MM-YYYY, or YYYY-MM-DD)."""
+	"""Parse Specialist OPD date from Glific (DD/MM/YYYY, DD-MM-YYYY, or YYYY-MM-DD).
+
+	Returns None when empty, 'NA', unresolved placeholder, or unparseable.
+	"""
 	cleaned = clean_glific_value(date_str)
 	if not cleaned:
 		return None
 
-	parsed = parse_date(cleaned)
-	if not parsed:
-		if lang == "hi":
-			frappe.throw("स्पेशलिस्ट OPD की तारीख अमान्य है। कृपया दिन/महीना/साल (DD/MM/YYYY) के प्रारूप में लिखें।")
-		elif lang == "en":
-			frappe.throw("Invalid Specialist OPD date. Please enter the date in DD/MM/YYYY format.")
-		else:
-			frappe.throw("स्पेशलिस्ट OPD ची तारीख अवैध आहे. कृपया दिवस/महिना/वर्ष (DD/MM/YYYY) या स्वरूपात टाका.")
+	cleaned_str = cleaned.strip()
+	if cleaned_str.startswith("@") or cleaned_str.upper() in ("NA", "N/A", "NONE", "-"):
+		return None
 
-	return parsed
+	return parse_date(cleaned_str)
 
 
 def parse_referral_date(date_str):
@@ -1984,8 +1982,7 @@ def send_patient_notification(
 
 def process_referral_after_create(referral_name: str) -> None:
 	doc = frappe.get_doc("Patient Referral", referral_name)
-	# create_referral inserts as Guest with ignore_mandatory/ignore_permissions (referrer may be unregistered);
-	# the match's save() runs as the same user and needs the same flags
+	# The referral may have been inserted as Guest without a registered referrer.
 	doc.flags.ignore_mandatory = True
 	doc.flags.ignore_permissions = True
 
@@ -2247,7 +2244,7 @@ def create_referral(
 		reason_of_referral_raw = clean_glific_value(reason_of_referral_raw)
 		reason_of_referral = clean_glific_value(reason_of_referral)
 		additional_notes_raw = clean_glific_value(additional_notes_raw)
-		patient_phone_raw = clean_glific_value(patient_phone_raw)
+		patient_phone_raw = clean_glific_value(patient_phone_raw) or clean_glific_value(kwargs.get("patient_phone")) or ""
 		referred_by_who = clean_glific_value(referred_by_who)
 		mmu_source = clean_glific_value(mmu_source)
 		referrer_latitude = clean_glific_value(referrer_latitude)
@@ -2305,11 +2302,7 @@ def create_referral(
 		if specialist_opd_date_input and (
 			(facility_type == "SEARCH" and opd_category_input == "Specialist OPD") or not opd_category_input
 		):
-			try:
-				specialist_opd_date_value = parse_specialist_opd_date(specialist_opd_date_input, lang=lang)
-			except frappe.ValidationError as e:
-				# Keep HTTP status 200 so Glific's webhook routes to Success
-				return {"success": False, "error": str(e)}
+			specialist_opd_date_value = parse_specialist_opd_date(specialist_opd_date_input, lang=lang)
 
 		department_input = opd_department_raw or opd_department or departments_raw
 		doctor_input = referring_doctor_raw or referred_doctor_raw or referred_doctor
@@ -2536,12 +2529,13 @@ def create_referral(
 			except Exception:
 				ref_date_str = str(referral_doc.referral_date)
 
+		specialist_opd_date_val = getattr(referral_doc, "specialist_opd_date", None) or specialist_opd_date_value
 		specialist_opd_date_str = ""
-		if referral_doc.specialist_opd_date:
+		if specialist_opd_date_val:
 			try:
-				specialist_opd_date_str = getdate(referral_doc.specialist_opd_date).strftime("%d-%m-%Y")
+				specialist_opd_date_str = getdate(specialist_opd_date_val).strftime("%d-%m-%Y")
 			except Exception:
-				specialist_opd_date_str = str(referral_doc.specialist_opd_date)
+				specialist_opd_date_str = str(specialist_opd_date_val)
 
 		# Localized patient, facility, and OPD values
 		from concurrent.futures import ThreadPoolExecutor
@@ -2588,6 +2582,37 @@ def create_referral(
 		referred_by_line_mr = f"रेफर करणारे: {referred_by_who_display}\n" if referred_by_who_display else ""
 		referred_by_line_hi = f"रेफर करने वाले: {referred_by_who_display}\n" if referred_by_who_display else ""
 		referred_by_line_en = f"Referred By: {referred_by_who_display}\n" if referred_by_who_display else ""
+
+		other_doc_keywords = {
+			"other", "others", "itar", "anya", "none", "na", "n/a",
+			"इतर", "अन्य", "इतर डॉक्टर", "अन्य डॉक्टर", "डॉ इतर", "डॉ. इतर",
+		}
+		doctor_val = referral_doc.referred_doctor or ""
+		if doctor_val == "Other":
+			if doctor_input and doctor_input.strip().lower() not in other_doc_keywords:
+				doctor_display_local = doctor_input.strip()
+				doctor_display_en = doctor_input.strip()
+			elif doctor_input:
+				doctor_display_local = "इतर" if lang == "mr" else ("अन्य" if lang == "hi" else "Other")
+				doctor_display_en = "Other"
+			else:
+				doctor_display_local = ""
+				doctor_display_en = ""
+		elif doctor_val:
+			doctor_display_local = doctor_input.strip() if (doctor_input and is_devanagari(doctor_input)) else doctor_val
+			doctor_display_en = doctor_val
+		else:
+			doctor_display_local = doctor_input.strip() if doctor_input else ""
+			doctor_display_en = doctor_display_local
+
+		referring_doctor_line_mr = f"रेफर करणारे डॉक्टर: {doctor_display_local}\n" if doctor_display_local else ""
+		referring_doctor_line_hi = f"रेफर करने वाले डॉक्टर: {doctor_display_local}\n" if doctor_display_local else ""
+		referring_doctor_line_en = f"Referring Doctor: {doctor_display_en}\n" if doctor_display_en else ""
+
+		patient_phone = referral_doc.patient_phone or ""
+		patient_phone_line_mr = f"रुग्णाचा फोन नंबर: {patient_phone}\n" if patient_phone else ""
+		patient_phone_line_hi = f"मरीज का फोन नंबर: {patient_phone}\n" if patient_phone else ""
+		patient_phone_line_en = f"Patient Phone: {patient_phone}\n" if patient_phone else ""
 		specialist_date_line_mr = (
 			f"स्पेशलिस्ट OPD तारीख: {specialist_opd_date_str}\n" if specialist_opd_date_str else ""
 		)
@@ -2597,8 +2622,9 @@ def create_referral(
 		specialist_date_line_en = (
 			f"Specialist OPD Date: {specialist_opd_date_str}\n" if specialist_opd_date_str else ""
 		)
-		reason_display_local = reason_of_referral_input or referral_doc.reason_of_referral or ""
-		reason_display_en = referral_doc.reason_of_referral or reason_of_referral_input or ""
+		reason_saved = getattr(referral_doc, "reason_of_referral", None) or reason_of_referral_en or ""
+		reason_display_local = reason_of_referral_input or reason_saved
+		reason_display_en = reason_saved or reason_of_referral_input
 		reason_line_mr = f"रेफर करण्याचे कारण: {reason_display_local}\n" if reason_display_local else ""
 		reason_line_hi = f"रेफर करने का कारण: {reason_display_local}\n" if reason_display_local else ""
 		reason_line_en = f"Reason of Referral: {reason_display_en}\n" if reason_display_en else ""
@@ -2608,6 +2634,7 @@ def create_referral(
 				f"✅ *रेफेरल ची नोंदणी यशस्वी झाली, धन्यवाद!*\n\n"
 				f"संदर्भ क्रमांक: {referral_doc.reference_number}\n"
 				f"रुग्णाचे नाव: {patient_name_display}\n"
+				f"{patient_phone_line_mr}"
 				f"वय: {age_display}\n"
 				f"लिंग: {gender_display_val}\n"
 				f"रेफरलची तारीख: {ref_date_str}\n"
@@ -2616,7 +2643,8 @@ def create_referral(
 				f"{specialist_date_line_mr}"
 				f"{reason_line_mr}"
 				f"गावाचे नाव: {village_display}\n"
-				f"{referred_by_line_mr}\n"
+				f"{referred_by_line_mr}"
+				f"{referring_doctor_line_mr}\n"
 				f"{patient_instruction}"
 			).strip()
 		elif lang == "hi":
@@ -2624,6 +2652,7 @@ def create_referral(
 				f"✅ *रेफरल सफलतापूर्वक दर्ज किया गया!*\n\n"
 				f"रेफरल नंबर: {referral_doc.reference_number}\n"
 				f"मरीज का नाम: {patient_name_display}\n"
+				f"{patient_phone_line_hi}"
 				f"उम्र: {age_display}\n"
 				f"लिंग: {gender_display_val}\n"
 				f"रेफरल तिथि: {ref_date_str}\n"
@@ -2632,7 +2661,8 @@ def create_referral(
 				f"{specialist_date_line_hi}"
 				f"{reason_line_hi}"
 				f"गाँव का नाम: {village_display}\n"
-				f"{referred_by_line_hi}\n"
+				f"{referred_by_line_hi}"
+				f"{referring_doctor_line_hi}\n"
 				f"{patient_instruction}"
 			).strip()
 		else:
@@ -2640,6 +2670,7 @@ def create_referral(
 				f"✅ *Referral Registered Successfully!*\n\n"
 				f"Reference Number: {referral_doc.reference_number}\n"
 				f"Patient Name: {patient_name_display}\n"
+				f"{patient_phone_line_en}"
 				f"Age: {age_display}\n"
 				f"Gender: {gender_display_val}\n"
 				f"Referral Date: {ref_date_str}\n"
@@ -2648,7 +2679,8 @@ def create_referral(
 				f"{specialist_date_line_en}"
 				f"{reason_line_en}"
 				f"Village Name: {village_display}\n"
-				f"{referred_by_line_en}\n"
+				f"{referred_by_line_en}"
+				f"{referring_doctor_line_en}\n"
 				f"{patient_instruction}"
 			).strip()
 
@@ -2678,12 +2710,15 @@ def create_referral(
 			"service_facility_type": facility_display,
 			"opd": opd_display,
 			"opd_department": opd_display,
+			"patient_phone": referral_doc.patient_phone or "",
 			"specialist_opd_date": specialist_opd_date_str,
-			"reason_of_referral": referral_doc.reason_of_referral or "",
+			"reason_of_referral": reason_saved,
 			"referred_by_who": referred_by_who_display,
 			"referredbywho": referred_by_who_display,
 			"referred_by": referred_by_who_display,
 			"mmu_source": referral_doc.mmu_source or "",
+			"referring_doctor": (doctor_display_local if lang in ("mr", "hi") else doctor_display_en) or referral_doc.referred_doctor or "",
+			"referred_doctor": referral_doc.referred_doctor or getattr(referral_doc, "referring_doctor", None) or "",
 			"patient_instruction": patient_instruction,
 			"formatted_text": formatted_text,
 			"summary_message": formatted_text,
@@ -2694,13 +2729,16 @@ def create_referral(
 				"patient_gender": gender_display_val,
 				"hospital": facility_display,
 				"opd": opd_display,
+				"patient_phone": referral_doc.patient_phone or "",
 				"specialist_opd_date": specialist_opd_date_str,
-				"reason_of_referral": referral_doc.reason_of_referral or "",
+				"reason_of_referral": reason_saved,
 				"village_name": village_display,
 				"referred_by_who": referred_by_who_display,
 				"referredbywho": referred_by_who_display,
 				"referred_by": referred_by_who_display,
 				"mmu_source": referral_doc.mmu_source or "",
+				"referring_doctor": (doctor_display_local if lang in ("mr", "hi") else doctor_display_en) or referral_doc.referred_doctor or "",
+				"referred_doctor": referral_doc.referred_doctor or getattr(referral_doc, "referring_doctor", None) or "",
 				"formatted_text": formatted_text,
 				"summary_message": formatted_text,
 			},
@@ -2911,6 +2949,8 @@ def get_referral(
 			"referredbywho": referred_by_who_display,
 			"referred_by": referred_by_who_display,
 			"mmu_source": referral.mmu_source or "",
+			"referring_doctor": getattr(referral, "referring_doctor", None) or referral.referred_doctor or "",
+			"referred_doctor": referral.referred_doctor or getattr(referral, "referring_doctor", None) or "",
 			"reference_number": referral.reference_number,
 			"referral_id": referral.reference_number,
 			"visit_count": referral.visit_count or 0,
@@ -2931,6 +2971,7 @@ def get_referral(
 			"village_name": village_display,
 			"village": village_display,
 			"referral_date": ref_date_display,
+			"patient_phone": referral.patient_phone or "",
 			"specialist_opd_date": specialist_opd_date_display,
 			"hospital": facility_display,
 			"facility": facility_display,
@@ -2942,6 +2983,8 @@ def get_referral(
 			"referredbywho": referred_by_who_display,
 			"referred_by": referred_by_who_display,
 			"mmu_source": referral.mmu_source or "",
+			"referring_doctor": getattr(referral, "referring_doctor", None) or referral.referred_doctor or "",
+			"referred_doctor": referral.referred_doctor or getattr(referral, "referring_doctor", None) or "",
 			"visit_count": referral.visit_count or 0,
 			"status": referral.status or "",
 		}
@@ -4921,7 +4964,7 @@ def _get_filtered_referrals(form_dict):
 			patient_name, patient_father_name, patient_gender, patient_age,
 			patient_village, patient_taluka, service_facility_type, opd_category,
 			other_facility_name, patient_phone, phc, opd_departments, specialist_opd_date, referred_doctor,
-			referred_by_who, reason_of_referral, additional_notes, hospital_registration_number, visit_date,
+			referred_by_who, mmu_source, reason_of_referral, additional_notes, hospital_registration_number, visit_date,
 			facility_visited, tribal_classification, census_match, census_member_id,
 			matched_member_name, match_status, creation
 		FROM `tabPatient Referral`
@@ -4983,6 +5026,7 @@ def export_referrals_excel():
 			"Recorded Date",
 			"Status",
 			"Point of Referral",
+			"MMU Source",
 			"Referrer Name",
 			"Referrer Phone",
 			"Referrer Dept",
@@ -5025,6 +5069,7 @@ def export_referrals_excel():
 				format_date(ref.get("referral_recorded_date")) if ref.get("referral_recorded_date") else "",
 				ref.get("status") or "",
 				ref.get("referred_by_who") or "",
+				ref.get("mmu_source") or "",
 				ref.get("referrer_name") or "",
 				ref.get("referrer_phone") or "",
 				ref.get("referrer_department") or "",
