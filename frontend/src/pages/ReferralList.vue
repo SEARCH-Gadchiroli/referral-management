@@ -300,6 +300,50 @@
 					</tbody>
 				</table>
 			</div>
+
+			<!-- Pagination Bar -->
+			<div
+				v-if="!loading && totalRecords > 0"
+				class="px-4 py-3.5 border-t border-slate-200/80 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/40 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-xs text-slate-600 dark:text-slate-400"
+			>
+				<div>
+					<span>
+						Showing
+						<span class="font-semibold text-slate-800 dark:text-slate-200">{{ startIdx }}</span>
+						–
+						<span class="font-semibold text-slate-800 dark:text-slate-200">{{ endIdx }}</span>
+						of
+						<span class="font-semibold text-slate-800 dark:text-slate-200">{{ totalRecords }}</span>
+						referrals
+					</span>
+				</div>
+
+				<div class="flex items-center gap-2">
+					<button
+						type="button"
+						@click="goToPage(currentPage - 1)"
+						:disabled="currentPage <= 1 || loading"
+						class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold hover:bg-slate-100 dark:hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors"
+					>
+						<FeatherIcon name="chevron-left" class="w-3.5 h-3.5" />
+						<span>Previous</span>
+					</button>
+
+					<span class="px-2 font-semibold text-slate-700 dark:text-slate-300 whitespace-nowrap">
+						Page {{ currentPage }} of {{ totalPages }}
+					</span>
+
+					<button
+						type="button"
+						@click="goToPage(currentPage + 1)"
+						:disabled="currentPage >= totalPages || loading"
+						class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold hover:bg-slate-100 dark:hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors"
+					>
+						<span>Next</span>
+						<FeatherIcon name="chevron-right" class="w-3.5 h-3.5" />
+					</button>
+				</div>
+			</div>
 		</div>
 
 		<!-- Comprehensive Filter Drawer Component -->
@@ -342,6 +386,9 @@ export default {
 			loading: false,
 			referrals: [],
 			totalRecords: 0,
+			currentPage: 1,
+			pageSize: 50,
+			totalPages: 1,
 			selectedReferral: null,
 			modalOpen: false,
 			filterDrawerOpen: false,
@@ -418,6 +465,13 @@ export default {
 		hasActiveFilters() {
 			return Boolean(this.filters.search) || this.activeFilterCount > 0
 		},
+		startIdx() {
+			if (!this.totalRecords) return 0
+			return (this.currentPage - 1) * this.pageSize + 1
+		},
+		endIdx() {
+			return Math.min(this.currentPage * this.pageSize, this.totalRecords)
+		},
 	},
 	created() {
 		this.fetchFilterOptions()
@@ -447,6 +501,7 @@ export default {
 		debouncedSearch() {
 			clearTimeout(this.searchTimeout)
 			this.searchTimeout = setTimeout(() => {
+				this.currentPage = 1
 				this.loadReferrals()
 			}, 300)
 		},
@@ -471,6 +526,7 @@ export default {
 		},
 		onApplyFilters(newFilters) {
 			this.filters = { ...newFilters }
+			this.currentPage = 1
 			this.loadReferrals()
 		},
 		resetAllFilters() {
@@ -499,7 +555,14 @@ export default {
 				supervisor_visit_start: '',
 				supervisor_visit_end: '',
 			}
+			this.currentPage = 1
 			this.loadReferrals()
+		},
+		goToPage(page) {
+			if (page < 1 || page > this.totalPages || page === this.currentPage) return
+			this.currentPage = page
+			this.loadReferrals()
+			window.scrollTo({ top: 0, behavior: 'smooth' })
 		},
 		openModal(ref) {
 			this.selectedReferral = ref
@@ -530,7 +593,8 @@ export default {
 			this.loading = true
 			try {
 				const params = this.buildFilterParams()
-				params.set('page_size', '50')
+				params.set('page', String(this.currentPage))
+				params.set('page_size', String(this.pageSize))
 
 				const res = await fetch(
 					`/api/method/referral.api.get_portal_referrals?${params.toString()}`
@@ -539,6 +603,10 @@ export default {
 				if (data.message && data.message.records) {
 					this.referrals = data.message.records
 					this.totalRecords = data.message.total_records || this.referrals.length
+					this.totalPages =
+						data.message.total_pages ||
+						Math.max(1, Math.ceil(this.totalRecords / this.pageSize))
+					this.currentPage = data.message.current_page || this.currentPage
 					this.userDepartment = data.message.user_department || null
 					this.userDepartments =
 						data.message.user_departments ||
@@ -546,6 +614,7 @@ export default {
 				} else {
 					this.referrals = []
 					this.totalRecords = 0
+					this.totalPages = 1
 					this.userDepartment = null
 					this.userDepartments = []
 				}
