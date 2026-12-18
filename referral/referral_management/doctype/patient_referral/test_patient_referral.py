@@ -430,6 +430,8 @@ class IntegrationTestPatientReferral(IntegrationTestCase):
 		self.assertTrue(res4.get("success"), f"Failed: {res4.get('error')}")
 		ref_doc4 = frappe.get_doc("Patient Referral", res4.get("reference_number"))
 		self.assertIsNone(ref_doc4.patient_phone)
+		self.assertEqual(res4.get("patient_phone"), "NA")
+		self.assertEqual(res4["message"]["patient_phone"], "NA")
 		self.assertFalse(ref_doc4.additional_notes)
 
 	def test_get_referral(self):

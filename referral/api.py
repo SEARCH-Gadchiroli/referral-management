@@ -550,6 +550,125 @@ def format_referred_by_who(role: str, lang: str = "mr") -> str:
 	return role_map.get(str(role).strip(), str(role).strip())
 
 
+def _translate_via_google_gtx(text: str, source_lang: str, target_lang: str, timeout: float = 2.5) -> str | None:
+	"""Translate text via Google Translate's gtx JSON endpoint."""
+	import requests
+
+	resp = requests.get(
+		"https://translate.googleapis.com/translate_a/single",
+		params={"client": "gtx", "sl": source_lang, "tl": target_lang, "dt": "t", "q": text},
+		timeout=timeout,
+	)
+	resp.raise_for_status()
+	data = resp.json()
+	if isinstance(data, list) and data and isinstance(data[0], list):
+		translated = "".join(part[0] for part in data[0] if isinstance(part, list) and part and part[0])
+		if translated and translated.strip():
+			return translated.strip()
+	return None
+
+
+def _translate_text(text: str, source_lang: str, target_lang: str) -> str | None:
+	"""Translate text using cache, Google gtx endpoint, GoogleTranslator, and MyMemoryTranslator."""
+	import hashlib
+
+	cleaned = (text or "").strip()
+	if not cleaned:
+		return None
+
+	cache_key = "tr:{}:{}:{}".format(
+		source_lang, target_lang, hashlib.sha256(cleaned.lower().encode("utf-8")).hexdigest()[:24]
+	)
+	try:
+		cached = frappe.cache().get_value(cache_key)
+		if cached:
+			return cached
+	except Exception:
+		pass
+
+	errors = []
+	result = None
+
+	# 1. Google Translate gtx JSON endpoint (avoids translate.google.com/m 429 rate-limits)
+	try:
+		result = _translate_via_google_gtx(cleaned, source_lang, target_lang)
+	except Exception as e:
+		errors.append(f"gtx: {e!s}")
+
+	# 2. deep_translator GoogleTranslator
+	if not result:
+		try:
+			translated = GoogleTranslator(source=source_lang, target=target_lang).translate(cleaned)
+			if translated and translated.strip():
+				result = translated.strip()
+		except Exception as e:
+			errors.append(f"GoogleTranslator: {e!s}")
+
+	# 3. deep_translator MyMemoryTranslator fallback (only when source is explicit, not 'auto')
+	if not result and source_lang != "auto":
+		try:
+			from deep_translator import MyMemoryTranslator
+
+			mm_map = {"en": "en-GB", "mr": "mr-IN", "hi": "hi-IN"}
+			mm_src = mm_map.get(source_lang, source_lang)
+			mm_tgt = mm_map.get(target_lang, target_lang)
+			translated = MyMemoryTranslator(source=mm_src, target=mm_tgt).translate(cleaned)
+			if translated and translated.strip():
+				result = translated.strip()
+		except Exception as e:
+			errors.append(f"MyMemoryTranslator: {e!s}")
+
+	if result:
+		try:
+			frappe.cache().set_value(cache_key, result, expires_in_sec=86400 * 7)
+		except Exception:
+			pass
+		return result
+
+	if errors:
+		frappe.log_error(
+			f"Translation failed for '{cleaned}' ({source_lang} -> {target_lang}): {' | '.join(errors)}",
+			"Reason Translation Error",
+		)
+	return None
+
+
+def format_reason_of_referral(reason_en: str | None, raw_reason: str | None = None, lang: str = "mr") -> str:
+	"""Returns localized reason of referral (Devanagari for mr/hi, English for en)."""
+	if not reason_en and not raw_reason:
+		return ""
+
+	if lang == "en":
+		val = (reason_en or raw_reason or "").strip()
+		if val and is_devanagari(val):
+			return translate_to_english(val)
+		return val
+
+	if raw_reason and is_devanagari(raw_reason):
+		return raw_reason.strip()
+
+	val = (raw_reason or reason_en or "").strip()
+	if not val:
+		return ""
+	if is_devanagari(val):
+		return val
+
+	translated = _translate_text(val, "en", lang)
+	if translated and is_devanagari(translated):
+		return translated
+	if translated and translated.lower() != val.lower():
+		return translated
+
+	# Last-resort Devanagari fallback using Google Input Tools (works even if translators are rate-limited)
+	try:
+		translit = google_input_transliterate(val, target_lang=lang, timeout=2.0)
+		if translit and translit.strip():
+			return translit.strip()
+	except Exception:
+		pass
+	return val
+
+
 def format_age_display(age) -> str:
 	"""Formats age without trailing decimals (e.g. 40.0 -> '40')."""
 	if age is None or age == "":
@@ -743,22 +862,18 @@ def transliterate_to_roman(text: str) -> str:
 
 def translate_to_english(text: str) -> str:
 	"""
-	Translate Devanagari text to English using deep-translator.
-	Used for additional notes where we want meaning not transliteration.
+	Translate Devanagari text to English.
+	Used for reason of referral / additional notes where we want meaning not transliteration.
 	Falls back to original text if translation fails.
 	"""
 	if not text or not is_devanagari(text):
 		return text
 
-	try:
-		translated = GoogleTranslator(source="auto", target="en").translate(text)
-		result = translated.strip() if translated else text
+	result = _translate_text(text, "auto", "en")
+	if result:
 		frappe.logger().info(f"Translated '{text}' → '{result}'")
-		return result if result else text
-
-	except Exception as e:
-		frappe.log_error(f"Translation failed for '{text}': {e!s}", "Translation Error")
-		return text
+		return result
+	return text
 
 
 def devanagari_skeleton(text: str) -> str:
@@ -2561,6 +2676,8 @@ def create_referral(
 			else (village_raw or "-")
 		)
 		age_display = format_age_display(referral_doc.patient_age)
+		# Glific prints the raw @results... placeholder when a key is missing, so always send a value
+		patient_phone_display = referral_doc.patient_phone or "NA"
 		referred_by_who_display = (
 			format_referred_by_who(referral_doc.referred_by_who, lang) or referral_doc.referred_by_who or ""
 		)
@@ -2623,11 +2740,10 @@ def create_referral(
 			f"Specialist OPD Date: {specialist_opd_date_str}\n" if specialist_opd_date_str else ""
 		)
 		reason_saved = getattr(referral_doc, "reason_of_referral", None) or reason_of_referral_en or ""
-		reason_display_local = reason_of_referral_input or reason_saved
-		reason_display_en = reason_saved or reason_of_referral_input
-		reason_line_mr = f"रेफर करण्याचे कारण: {reason_display_local}\n" if reason_display_local else ""
-		reason_line_hi = f"रेफर करने का कारण: {reason_display_local}\n" if reason_display_local else ""
-		reason_line_en = f"Reason of Referral: {reason_display_en}\n" if reason_display_en else ""
+		reason_display = format_reason_of_referral(reason_saved, reason_of_referral_input, lang)
+		reason_line_mr = f"रेफर करण्याचे कारण: {reason_display}\n" if reason_display else ""
+		reason_line_hi = f"रेफर करने का कारण: {reason_display}\n" if reason_display else ""
+		reason_line_en = f"Reason of Referral: {reason_display}\n" if reason_display else ""
 
 		if lang == "mr":
 			formatted_text = (
@@ -2710,9 +2826,9 @@ def create_referral(
 			"service_facility_type": facility_display,
 			"opd": opd_display,
 			"opd_department": opd_display,
-			"patient_phone": referral_doc.patient_phone or "",
+			"patient_phone": patient_phone_display,
 			"specialist_opd_date": specialist_opd_date_str,
-			"reason_of_referral": reason_saved,
+			"reason_of_referral": reason_display,
 			"referred_by_who": referred_by_who_display,
 			"referredbywho": referred_by_who_display,
 			"referred_by": referred_by_who_display,
@@ -2729,9 +2845,9 @@ def create_referral(
 				"patient_gender": gender_display_val,
 				"hospital": facility_display,
 				"opd": opd_display,
-				"patient_phone": referral_doc.patient_phone or "",
+				"patient_phone": patient_phone_display,
 				"specialist_opd_date": specialist_opd_date_str,
-				"reason_of_referral": reason_saved,
+				"reason_of_referral": reason_display,
 				"village_name": village_display,
 				"referred_by_who": referred_by_who_display,
 				"referredbywho": referred_by_who_display,
@@ -2874,17 +2990,26 @@ def get_referral(
 			lang = "mr"
 
 		raw_patient_name = None
+		raw_reason_of_referral = None
 		if getattr(referral, "raw_patient_data", None):
 			if frappe.db.exists("DocType", "Raw Patient Referral Data"):
-				raw_patient_name = frappe.db.get_value(
-					"Raw Patient Referral Data", referral.raw_patient_data, "patient_name_raw"
-				)
+				raw_row = frappe.db.get_value(
+					"Raw Patient Referral Data",
+					referral.raw_patient_data,
+					["patient_name_raw", "reason_of_referral_raw"],
+					as_dict=True,
+				) or {}
+				raw_patient_name = raw_row.get("patient_name_raw")
+				raw_reason_of_referral = raw_row.get("reason_of_referral_raw")
 			elif frappe.db.exists("DocType", "Raw Patient Data"):
 				raw_patient_name = frappe.db.get_value(
 					"Raw Patient Data", referral.raw_patient_data, "patient_name_raw"
 				)
 
 		patient_name_display = format_patient_name(referral.patient_name, raw_patient_name, lang)
+		reason_display = format_reason_of_referral(
+			getattr(referral, "reason_of_referral", None), raw_reason_of_referral, lang
+		)
 		gender_display = format_gender(referral.patient_gender, lang)
 		age_display = format_age_display(referral.patient_age)
 		village_display = (
@@ -2943,7 +3068,7 @@ def get_referral(
 			"facility": facility_display,
 			"opd": opd_display,
 			"opd_department": opd_display,
-			"reason_of_referral": getattr(referral, "reason_of_referral", None) or "",
+			"reason_of_referral": reason_display,
 			"referred_to": referred_to_display,
 			"referred_by_who": referred_by_who_display,
 			"referredbywho": referred_by_who_display,
@@ -2977,7 +3102,7 @@ def get_referral(
 			"facility": facility_display,
 			"opd": opd_display,
 			"opd_department": opd_display,
-			"reason_of_referral": getattr(referral, "reason_of_referral", None) or "",
+			"reason_of_referral": reason_display,
 			"referred_to": referred_to_display,
 			"referred_by_who": referred_by_who_display,
 			"referredbywho": referred_by_who_display,
